@@ -748,7 +748,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
 
   function freshProgress(keep){
     keep = keep || {};
-    return { solved:{}, viewed:{}, opened:{}, rated:{}, last:{}, theme:keep.theme || null, flipOverride:!!keep.flipOverride, rating:1200, history:[],
+    return { solved:{}, viewed:{}, wrong:{}, opened:{}, rated:{}, last:{}, theme:keep.theme || null, flipOverride:!!keep.flipOverride, rating:1200, history:[],
              settings: keep.settings || {}, hidden: keep.hidden || {}, attempts: keep.attempts || {}, mistakes: keep.mistakes || {},
              colSettings: keep.colSettings || {} };
   }
@@ -764,6 +764,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       p.history = Array.isArray(p.history) ? p.history : [];
       p.attempts = p.attempts || {};
       p.mistakes = p.mistakes || {};
+      p.wrong = p.wrong || {};
       if (!p.rated){
         // Migration: anything already solved or revealed under the old
         // version has already moved the rating once.
@@ -821,7 +822,8 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     var changed = false;
     progress.attempts = progress.attempts || {};
     progress.mistakes = progress.mistakes || {};
-    ['solved','viewed','opened','rated','attempts','mistakes'].forEach(function(bucket){
+    progress.wrong = progress.wrong || {};
+    ['solved','viewed','opened','rated','attempts','mistakes','wrong'].forEach(function(bucket){
       Object.keys(progress[bucket]).forEach(function(k){
         var col = k.split('::')[0];
         if (!live[col]){ delete progress[bucket][k]; changed = true; }
@@ -1050,12 +1052,12 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   function statusFor(colKey, item){
     var k = keyFor(colKey, item);
     if (progress.solved[k]) return 'solved';
-    if (progress.viewed[k]) return 'wrong';
+    if (progress.wrong[k] || progress.viewed[k]) return 'wrong';
     if (progress.opened[k]) return 'opened';
     return 'unopened';
   }
   function puzzleStatus(item){ return statusFor(state.collectionKey, item); }
-  var STATUS_TEXT = { solved:'solved', wrong:'answer revealed', opened:'opened, unanswered', unopened:'not opened yet' };
+  var STATUS_TEXT = { solved:'solved', wrong:'answered wrong', opened:'opened, unanswered', unopened:'not opened yet' };
 
   function tally(colKey, items){
     var total = 0, solved = 0;
@@ -1194,7 +1196,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       var node = el('div', 'tree-node col' + (key === state.collectionKey ? ' active' : '') + (cOpen ? ' open' : ''));
       var acts = el('span', 'row-acts');
       acts.appendChild(gearButton('Settings for ' + col.label, function(){ closeDrawer(); openSettings(key); }));
-      if (hasAnswers(key + '::')) acts.appendChild(clearButton('Clear answers in ' + col.label, function(){ clearAnswersFor({ prefix: key + '::', label: col.label }); }));
+      if (hasAnswers(key + '::')) acts.appendChild(clearButton('Reset all puzzles in ' + col.label, function(){ clearAnswersFor({ prefix: key + '::', label: col.label }); }));
       acts.appendChild(trashButton((col.kind === 'custom' ? 'Delete ' : 'Remove ') + col.label, function(){ confirmDelete(key); }));
       var label = col.kind === 'custom' ? col.shortLabel : col.label;
       node.appendChild(nodeRow('col-row', label, t.solved + '/' + t.total, cOpen, function(){ toggleOpen('c:' + key); }, acts));
@@ -1625,12 +1627,17 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     state.solverColor = state.chess.turn();
     state.moveIndex = 0;
     state.solved = !!progress.solved[key];
+    // A puzzle that already has a result (solved, wrong or revealed) keeps
+    // it: it can't be played again until its whole file is reset.
+    state.locked = !!(progress.solved[key] || progress.wrong[key] || progress.viewed[key]);
     state.revealed = false;
     state.wrongCount = 0;
     state.hintsUsed = 0;
     state.startTime = Date.now();
     state.att = { key:key, start:state.startTime, done:false };
     renderPuzzle(item);
+    if (state.locked) setFeedback(state.solved ? 'good' : 'bad', (state.solved ? 'Already solved \u2713' : 'Answered wrong \u2717') +
+      ' \u2014 this result stays until the whole file is reset (\u21ba in the Library).');
     renderPuzzleNumberStrip();
     renderAttempts();
     updateTimerDisplay();
@@ -1645,7 +1652,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   // With a time limit the clock counts down; at zero the puzzle counts as
   // missed and the answer is shown. Already-solved puzzles aren't timed.
   function timeLimitMs(){ return (S().timeLimit || 0) * 1000; }
-  function timed(){ return timeLimitMs() > 0 && !state.solved && !state.revealed; }
+  function timed(){ return timeLimitMs() > 0 && !state.solved && !state.revealed && !state.locked; }
   function updateTimerDisplay(){
     var t = $('liveTimer');
     if (!t || !state.startTime) return;
@@ -1757,8 +1764,9 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     head.appendChild(left);
 
     var meters = el('div', 'meters');
-    var stampClass = state.solved ? ' solved' : (progress.viewed[key] ? ' revealed' : '');
-    var stamp = el('span', 'stamp' + stampClass, state.solved ? 'Solved ✓' : (progress.viewed[key] ? 'Revealed' : 'Unsolved'));
+    var isWrong = !state.solved && (progress.wrong[key] || progress.viewed[key]);
+    var stampClass = state.solved ? ' solved' : (isWrong ? ' revealed' : '');
+    var stamp = el('span', 'stamp' + stampClass, state.solved ? 'Solved ✓' : (progress.wrong[key] ? 'Wrong \u2717' : (progress.viewed[key] ? 'Revealed' : 'Unsolved')));
     stamp.id = 'stamp';
     var timer = el('span', 'meter', '0:00'); timer.id = 'liveTimer';
     timer.title = 'Time on this puzzle';
@@ -1797,12 +1805,10 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     var hintBtn = el('button', 'btn quiet', 'Hint');
     hintBtn.id = 'hintBtn';
     hintBtn.addEventListener('click', onHintClick);
-    var resetBtn = el('button', 'btn quiet', 'Reset ↺');
-    resetBtn.addEventListener('click', function(){ state.resetting = true; loadCurrentItem(); });
     var flipBtn = el('button', 'btn quiet', 'Flip ⇅');
     flipBtn.setAttribute('aria-label', 'Flip board');
     flipBtn.addEventListener('click', toggleFlip);
-    actions.appendChild(hintBtn); actions.appendChild(flipBtn); actions.appendChild(resetBtn);
+    actions.appendChild(hintBtn); actions.appendChild(flipBtn);
     controls.appendChild(actions);
 
     if (item.intro){
@@ -1952,6 +1958,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   function onSquareClick(e){
     if (state.preview){ showToast('Viewing a past attempt \u2014 tap \u201cBack to puzzle\u201d to keep solving.'); return; }
     if (state.autoplaying || state.revealed) return;
+    if (state.locked){ showToast('This puzzle already has its result. Reset the file in the Library to try it again.'); return; }
     var item = currentItem();
     if (!item || item.type !== 'puzzle' || !state.chess) return;
     if (state.chess.turn() !== state.solverColor) return;
@@ -2020,6 +2027,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       var wrongFrom = state.selected;
       var ex = explainWrong(state.chess.fen(), wrongFrom, to);
       recordMistake(item, wrongFrom, to, exp, ex);
+      markWrong(item);
       state.wrongCount++;
       state.selected = null;
       var max = S().maxAttempts;
@@ -2124,26 +2132,42 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     return Math.max(0.5, Math.round(s * 100) / 100);
   }
 
+  function markWrong(item){
+    var key = recordKey(item);
+    if (progress.wrong[key] || progress.solved[key]) return;
+    progress.wrong[key] = true;
+    saveProgress();
+    var stamp = $('stamp');
+    if (stamp){ stamp.className = 'stamp revealed'; stamp.textContent = 'Wrong \u2717'; }
+    renderPuzzleNumberStrip();
+  }
+
   function onSolved(item){
     stopTimer();
     var elapsed = Date.now() - state.startTime;
     var key = recordKey(item);
     var wasRevealed = state.revealed;
-    state.solved = true;
-    progress.solved[key] = true;
+    var wasWrong = !!progress.wrong[key];
+    if (!wasWrong){ state.solved = true; progress.solved[key] = true; }
+    state.locked = true;
     var delta = wasRevealed ? 0 : applyRatingUpdate(item, solveScore(), elapsed);
     saveProgress();
     endAttempt('solved');
     renderAttempts();
     var deltaTxt = delta ? ('  ·  Rating ' + progress.rating + ' (' + (delta > 0 ? '+' : '') + delta + ')') : '';
-    setFeedback('good', 'Solved in ' + formatTime(elapsed) + '.' + deltaTxt);
     var t = $('liveTimer');
     if (t){ t.textContent = formatTime(elapsed); t.classList.add('done'); }
-    var stamp = $('stamp');
-    if (stamp){ stamp.className = 'stamp solved'; stamp.textContent = 'Solved ✓'; }
     showLedger();
     renderFooter();
     renderPuzzleNumberStrip();
+    if (wasWrong){
+      setFeedback('bad', 'Line finished \u2014 but this puzzle stays marked wrong because of the earlier wrong move.' + deltaTxt);
+      showToast('Line finished (marked wrong)');
+      return;
+    }
+    setFeedback('good', 'Solved in ' + formatTime(elapsed) + '.' + deltaTxt);
+    var stamp = $('stamp');
+    if (stamp){ stamp.className = 'stamp solved'; stamp.textContent = 'Solved ✓'; }
     showToast('Puzzle solved ✓');
     playTone(660, 0.12);
   }
@@ -2164,6 +2188,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
 
   function onHint(){
     if (state.preview) exitPreview();
+    if (state.locked){ showToast('This puzzle already has its result.'); return; }
     var item = currentItem();
     if (!item || item.type !== 'puzzle' || !state.chess || state.revealed) return;
     if (state.autoplaying || state.chess.turn() !== state.solverColor || state.moveIndex >= item.moves.length){
@@ -2195,7 +2220,8 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     if (state.preview) exitPreview();
     var item = currentItem();
     if (!item || item.type !== 'puzzle' || !state.chess || state.revealed) return;
-    if (!state.solved || attemptHasActivity()) endAttempt(code || 'revealed');
+    if (state.locked && !attemptHasActivity()){ if (state.att) state.att.done = true; }   // looking at a finished puzzle's answer
+    else if (!state.solved || attemptHasActivity()) endAttempt(code || 'revealed');
     else if (state.att) state.att.done = true;   // replaying an already-solved line
     var key = recordKey(item);
     state.revealed = true;
@@ -2249,7 +2275,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     revealBtn.style.visibility = isPuzzle && !helpHidden ? 'visible' : 'hidden';
     revealBtn.className = 'reveal' + (state.revealed ? ' done' : '');
     var locked = S().helpMode === 'pin' && hasPin() && !state.solved;
-    revealBtn.textContent = state.revealed ? 'Revealed' : (state.solved ? 'Replay line' : (locked ? 'Reveal \uD83D\uDD12' : 'Reveal →'));
+    revealBtn.textContent = state.revealed ? 'Revealed' : (state.solved ? 'Replay line' : (locked ? 'Reveal \uD83D\uDD12' : (state.locked ? 'Show solution' : 'Reveal →')));
     revealBtn.disabled = !isPuzzle || state.revealed;
   }
   prevBtn.addEventListener('click', function(){ step(-1); });
@@ -2537,6 +2563,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     pruneOrphans();
     progress.attempts = progress.attempts || {};
     progress.mistakes = progress.mistakes || {};
+    progress.wrong = progress.wrong || {};
     normaliseSettings();
     applyTheme(); updateRatingBadge();
     closeModal();
@@ -2548,13 +2575,13 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   // ============================================================
   // Clear answers
   // ============================================================
-  var BUCKETS = ['solved', 'viewed', 'opened', 'rated'];
+  var BUCKETS = ['solved', 'viewed', 'opened', 'rated', 'wrong'];
   function hasAnswers(prefix){
     return BUCKETS.some(function(b){ return Object.keys(progress[b]).some(function(k){ return k.indexOf(prefix) === 0; }); });
   }
   function countAnswered(match){
     var seen = {};
-    ['solved', 'viewed'].forEach(function(b){ Object.keys(progress[b]).forEach(function(k){ if (match(k)) seen[k] = 1; }); });
+    ['solved', 'viewed', 'wrong'].forEach(function(b){ Object.keys(progress[b]).forEach(function(k){ if (match(k)) seen[k] = 1; }); });
     return Object.keys(seen).length;
   }
   // scope: { keys:[...] } or { prefix:'col::' } or { all:true }, plus a label
@@ -2564,14 +2591,14 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       : scope.prefix ? function(k){ return k.indexOf(scope.prefix) === 0; }
       : (function(set){ return function(k){ return !!set[k]; }; })(scope.keys.reduce(function(o, k){ o[k] = 1; return o; }, {}));
     var n = countAnswered(match);
-    if (!confirm('Clear answers for ' + scope.label + '?\n\n' + n + ' solved/revealed ' + (n === 1 ? 'puzzle goes' : 'puzzles go') +
-                 ' back to unsolved so you can solve them again (they\u2019ll count toward your rating again). Your rating so far and the attempt history are kept.')) return;
+    if (!confirm('Reset ' + scope.label + '?\n\nEvery puzzle in it goes back to blank (' + n + ' answered ' + (n === 1 ? 'puzzle' : 'puzzles') +
+                 '), so they can all be solved again and count toward the rating again. Your rating so far and the attempt history are kept.')) return;
     if (state.att && !state.att.done && attemptHasActivity()) endAttempt('reset');
     BUCKETS.forEach(function(b){ Object.keys(progress[b]).forEach(function(k){ if (match(k)) delete progress[b][k]; }); });
     saveProgress();
     if (state.collection) loadCurrentItem(); else renderTree();
     if (modalBackdrop.classList.contains('open')) rerenderModal();
-    showToast('Answers cleared for ' + scope.label);
+    showToast('Reset: ' + scope.label);
   }
   var GEAR_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   function gearButton(label, onClick){
@@ -2837,14 +2864,12 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     modalEl.appendChild(lib);
 
     var clr = el('div', 'section');
-    clr.appendChild(el('h3', 'kicker', 'Clear answers'));
-    clr.appendChild(el('p', 'set-hint', 'Puts solved and revealed puzzles back to unsolved so you can work through them again. Your rating history is kept.'));
+    clr.appendChild(el('h3', 'kicker', 'Reset answers'));
+    clr.appendChild(el('p', 'set-hint', 'Results are kept per puzzle \u2014 a wrong answer stays wrong. Resetting works on a whole file: every puzzle in it goes back to blank. Your rating history and attempts are kept.'));
     var item = currentItem();
     var opts = [];
-    if (item && item.type === 'puzzle' && state.collection) opts.push(['This puzzle', 'No. ' + item.num, { keys:[recordKey(item)], label:'puzzle No. ' + item.num }]);
-    if (state.chapter && state.collection) opts.push(['This topic', state.chapter, { keys: state.filtered.filter(function(it){ return it.type === 'puzzle'; }).map(recordKey), label:'“' + state.chapter + '”' }]);
-    if (state.collection) opts.push(['This file', state.collection.label, { prefix: state.collectionKey + '::', label: state.collection.label }]);
-    opts.push(['Everything', 'All books and files', { all:true, label:'everything' }]);
+    if (state.collection) opts.push(['Reset this file', state.collection.label, { prefix: state.collectionKey + '::', label: state.collection.label }]);
+    opts.push(['Reset all files', 'Every book and PGN file', { all:true, label:'all books and files' }]);
     var grid = el('div', 'clear-grid');
     opts.forEach(function(o){
       var b = el('button', 'clear-opt');

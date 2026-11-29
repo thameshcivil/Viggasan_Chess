@@ -123,9 +123,10 @@ Uninstall the old "Vigaasan" app once you've moved your progress.
   same control sits at the top of the Library.
 - **Built-in books:** restore *Practical Chess Endings* or *Chess Strategy:
   Simplified* if you've removed them.
-- **Clear answers:** reset solved and revealed puzzles for this puzzle, this
-  topic, this file, or everything, to solve them again. Your rating history
-  is kept. The ↺ icon next to a file in the Library clears that file.
+- **Reset answers:** results are kept per puzzle and can't be changed — a
+  puzzle answered wrong stays wrong. Resetting works on a whole file (or all
+  files): every puzzle in it goes back to blank. Your rating history and
+  attempts are kept. The ↺ icon next to a file in the Library resets that file.
 
 ## Settings for each file
 
@@ -242,7 +243,10 @@ Tap a piece, then its destination square; the legal destinations are dotted.
 - **Hint** marks the piece to move.
 - **Reveal** plays out the rest of the line with the annotator's comments,
   keeping any moves you've already played.
-- **Reset** starts the puzzle again.
+- There is no per-puzzle reset. The first wrong move marks the puzzle
+  **Wrong ✗** for good; once a puzzle has a result (solved, wrong or
+  revealed) it is locked until its file is reset. **Show solution** still
+  plays the line for a finished puzzle.
 
 The opponent's replies play automatically.
 
