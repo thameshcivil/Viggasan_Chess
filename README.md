@@ -135,6 +135,11 @@ file in the Library, or tap the header **⚙**, which opens the settings for
 the file you're on. Then use **Settings for** to choose a file or **All
 files (defaults)**.
 
+**Attempts and time per file:** open a file in the Library and set its own
+**Attempts** (Unlimited, 1–5, 10) and **Time** (Off, 15 s – 15 min) right
+under the file name. **Default** means it follows the all-files setting.
+Changing them needs the parent PIN if one is set.
+
 - **Per file:** attempts, valid moves, time per puzzle, speed, topic order,
   Hint & Reveal, and wrong-move sound, vibration and shake.
 - **Defaults:** each option shows **this file** if it's set for that file,

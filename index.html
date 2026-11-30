@@ -393,6 +393,9 @@
 
   /* ---------- library tree extras ---------- */
   .tree-tools{ flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:6px 0 8px; border-bottom:1px solid var(--rule-soft); }
+  .tree-limits{ flex-wrap:wrap; gap:6px 10px; }
+  .tree-kids > .tree-limits{ position:static; }
+  .limit-pick{ flex:1 1 120px; min-width:0; display:flex; align-items:center; gap:6px; }
   .tree-sort{ flex:1; min-width:0; height:30px; border:1px solid var(--rule); background:var(--panel); color:var(--ink); font-family:var(--mono); font-size:11px; padding:0 6px; }
   .row-acts{ display:inline-flex; align-items:center; gap:2px; flex:0 0 auto; }
   .trash.clear:hover, .trash.clear:focus-visible{ color:var(--accent); border-color:var(--accent); }
@@ -1183,6 +1186,43 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     return grid;
   }
 
+  // Time and attempts for one file, right under the file in the Library.
+  var ATT_CHOICES = [[0,'Unlimited'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[10,'10']];
+  var TIME_CHOICES = [[0,'Off'],[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1\u00bd min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min'],[900,'15 min']];
+  function choiceLabel(list, v){ for (var i = 0; i < list.length; i++) if (list[i][0] === v) return list[i][1]; return String(v); }
+  function limitTools(key, col){
+    var box = el('div', 'tree-tools tree-limits');
+    var ov = progress.colSettings[key] || {}, g = G();
+    function pick(title, settingKey, list, unitHint){
+      var lab = el('label', 'limit-pick');
+      lab.appendChild(el('span', 'kicker', title));
+      var sel = el('select', 'tree-sort');
+      sel.setAttribute('aria-label', title + ' for ' + col.label);
+      var d = el('option', null, 'Default (' + choiceLabel(list, g[settingKey]) + ')'); d.value = ''; sel.appendChild(d);
+      list.forEach(function(o){ var op = el('option', null, o[1]); op.value = String(o[0]); sel.appendChild(op); });
+      sel.value = ov[settingKey] === undefined ? '' : String(ov[settingKey]);
+      sel.addEventListener('change', function(){
+        var v = sel.value;
+        requireParent('A parent PIN is needed to change settings.', function(){
+          var o = progress.colSettings[key] = progress.colSettings[key] || {};
+          if (v === '') delete o[settingKey]; else o[settingKey] = Number(v);
+          if (!Object.keys(o).length) delete progress.colSettings[key];
+          saveProgress();
+          if (key === state.collectionKey){ updateTimerDisplay(); }
+          showToast(title + ' for ' + (col.kind === 'custom' ? col.shortLabel : col.label) + ': ' + (v === '' ? 'default' : choiceLabel(list, Number(v))));
+          renderTree();
+        });
+        // without the PIN the select would show the unsaved choice
+        setTimeout(function(){ var cur = (progress.colSettings[key] || {})[settingKey]; sel.value = cur === undefined ? '' : String(cur); }, 0);
+      });
+      lab.appendChild(sel);
+      return lab;
+    }
+    box.appendChild(pick('Attempts', 'maxAttempts', ATT_CHOICES));
+    box.appendChild(pick('Time', 'timeLimit', TIME_CHOICES));
+    return box;
+  }
+
   function renderTree(){
     var oldKids = navTree.querySelector('.tree-node.col.open > .tree-kids');
     var keepKey = oldKids ? oldKids.getAttribute('data-col') : null, keep = oldKids ? oldKids.scrollTop : 0;
@@ -1203,6 +1243,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       if (cOpen){
         var kids = el('div', 'tree-kids');
         kids.setAttribute('data-col', key);
+        kids.appendChild(limitTools(key, col));
         if (col.chapters){
           var tools = el('div', 'tree-tools');
           tools.appendChild(el('span', 'kicker', 'Sort topics'));
@@ -2790,11 +2831,11 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     var solving = el('div', 'section');
     solving.appendChild(el('h3', 'kicker', 'Solving'));
     solving.appendChild(settingRow('Attempts per puzzle', 'Each wrong move is one attempt. When they are used up the answer is shown and the puzzle counts as missed.',
-      seg([[0,'Unlimited'],[1,'1'],[2,'2'],[3,'3'],[5,'5']], s.maxAttempts, function(v){ setSetting('maxAttempts', v); }, 'Attempts per puzzle'), 'maxAttempts'));
+      seg(ATT_CHOICES, s.maxAttempts, function(v){ setSetting('maxAttempts', v); }, 'Attempts per puzzle'), 'maxAttempts'));
     solving.appendChild(settingRow('Valid moves', 'Dots showing where the selected piece can go.',
       seg([[true,'Show'],[false,'Hide']], s.showMoves, function(v){ setSetting('showMoves', v); }, 'Valid moves'), 'showMoves'));
     solving.appendChild(settingRow('Time per puzzle', 'With a limit the clock counts down; at zero the answer is shown and the puzzle counts as missed.',
-      seg([[0,'Off'],[30,'30 s'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min']], s.timeLimit, function(v){ setSetting('timeLimit', v); }, 'Time per puzzle'), 'timeLimit'));
+      seg(TIME_CHOICES, s.timeLimit, function(v){ setSetting('timeLimit', v); }, 'Time per puzzle'), 'timeLimit'));
     solving.appendChild(settingRow('Opponent & replay speed', 'How quickly replies and revealed answers are played.',
       seg([[250,'Fast'],[550,'Normal'],[1000,'Slow']], s.replyMs, function(v){ setSetting('replyMs', v); }, 'Opponent speed'), 'replyMs'));
     solving.appendChild(settingRow('Sort topics', 'Order of the topics (strategies / chapters). Prev / Next follow this order.',
