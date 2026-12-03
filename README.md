@@ -294,6 +294,9 @@ Realtime Database**.
 (none to 30 min each) and the start (a normal game, the puzzle open in the
 Puzzles tab, or a pasted FEN). The other device accepts and you play live, with
 draw offers, resigning, clocks and a chat with emoji and quick phrases.
+Like chess.com, each player's bar shows the pieces they have captured and
+their point lead (+N; pawn 1, knight/bishop 3, rook 5, queen 9), plus the
+match score from all finished games (win 1, draw ½).
 
 The tab saves what he does even without internet and sends it when it is
 back online.

@@ -449,6 +449,12 @@
   .play-clock{ display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border:1px solid var(--rule); font-size:13px; }
   .play-clock.running{ border-color:var(--accent); }
   .play-clock .pc-time{ font-family:var(--mono); font-size:18px; }
+  .pc-who{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; min-width:0; }
+  .pc-score{ font-family:var(--mono); font-size:12px; padding:1px 6px; border:1px solid var(--accent); color:var(--accent); }
+  .pc-caps{ display:inline-flex; align-items:center; flex-wrap:wrap; padding:1px 5px; background:#eadfca; border-radius:3px; line-height:1; }
+  .pc-caps .glyph{ font-size:17px; margin-right:-4px; }
+  .pc-caps .pc-plus{ font-family:var(--mono); font-size:12px; color:#3a2a20; margin-left:8px; }
+  .play-score{ flex:1 0 100%; font-family:var(--mono); font-size:12px; color:var(--ink-dim); margin-top:4px; }
   .play-clock.low .pc-time{ color:var(--bad); }
   .play-side{ display:flex; flex-direction:column; gap:12px; min-width:0; }
   .play-acts{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
@@ -4392,6 +4398,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       var prev = game;
       game = g;
       rebuildPlayChess();
+      logFinishedGame(g);
       if (g){
         var sig = g.id + ':' + g.status + ':' + (g.moves ? g.moves.length : 0) + ':' + (g.drawOffer || '');
         if (sig !== lastGameSig){
@@ -4404,6 +4411,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       if (currentMode() === 'play') renderPlay();
       updateFamilyUI();
     }));
+    famListeners.push(DB.on('games', function(v){ gamesLog = v || {}; if (currentMode() === 'play'){ renderClocks(); renderScoreLine(); } }));
     famListeners.push(DB.onLast('chat', 40, function(k, m){
       if (!m) return;
       chat.push(m); if (chat.length > 40) chat.shift();
@@ -4673,6 +4681,15 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     st.appendChild(el('span', null, txt));
     if (!(p && p.online)) st.appendChild(el('span', 'set-hint', ' · ' + other + ' is offline' + (p && p.lastSeen ? ' (seen ' + ago(p.lastSeen) + ')' : '')));
     renderPlayActs();
+    renderScoreLine();
+  }
+  function renderScoreLine(){
+    var st = document.getElementById('playStatus'); if (!st) return;
+    var old = st.querySelector('.play-score'); if (old) old.remove();
+    var ids = Object.keys(gamesLog); if (!ids.length) return;
+    var me = scoreFor(famRole()), them = scoreFor(otherRole()), d = 0;
+    ids.forEach(function(k){ if (gamesLog[k] && gamesLog[k].w === 'draw') d++; });
+    st.appendChild(el('div', 'play-score', 'Score \u2014 You ' + me + ' : ' + them + ' ' + famName(otherRole()) + '  \u00b7  ' + ids.length + ' game' + (ids.length === 1 ? '' : 's') + (d ? ', ' + d + ' drawn' : '')));
   }
   function inviteText(g){
     var mine = g.colors[famRole()] === 'w' ? 'White' : 'Black';
@@ -4704,10 +4721,58 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       var ms = remaining(game, p[1]);
       e.className = 'play-clock' + (running ? ' running' : '') + (ms != null && ms < 20000 && running ? ' low' : '');
       e.innerHTML = '';
-      e.appendChild(el('span', 'pc-name', (p[1] === 'w' ? '○ ' : '● ') + (role === famRole() ? 'You' : famName(role))));
+      var who = el('span', 'pc-who');
+      who.appendChild(el('span', 'pc-name', (p[1] === 'w' ? '\u25cb ' : '\u25cf ') + (role === famRole() ? 'You' : famName(role))));
+      var sc = scoreFor(role);
+      if (sc != null) who.appendChild(el('span', 'pc-score', sc));
+      var mat = materialInfo(p[1]);
+      if (mat.caps.length || mat.plus > 0){
+        var caps = el('span', 'pc-caps');
+        mat.caps.forEach(function(t){ caps.appendChild(glyphEl(p[1] === 'w' ? 'b' : 'w', t)); });
+        if (mat.plus > 0) caps.appendChild(el('b', 'pc-plus', '+' + mat.plus));
+        who.appendChild(caps);
+      }
+      e.appendChild(who);
       if (ms != null) e.appendChild(el('b', 'pc-time', fmtClock(ms)));
     });
   }
+  // chess.com-style material: the pieces this side has taken (compared with
+  // the starting position) and its point lead (pawn 1, knight/bishop 3,
+  // rook 5, queen 9).
+  var PIECE_PTS = { p:1, n:3, b:3, r:5, q:9, k:0 };
+  function countPieces(c){
+    var o = { w:{ p:0, n:0, b:0, r:0, q:0 }, b:{ p:0, n:0, b:0, r:0, q:0 } };
+    c.board().forEach(function(row){ row.forEach(function(s){ if (s && s.type !== 'k') o[s.color][s.type]++; }); });
+    return o;
+  }
+  function points(cnt){ var s = 0; for (var t in cnt) s += cnt[t] * PIECE_PTS[t]; return s; }
+  function materialInfo(color){
+    var res = { caps:[], plus:0 };
+    if (!game || !playChess) return res;
+    var start = new Chess(); if (!start.load(game.startFen || START_FEN)) return res;
+    var s0 = countPieces(start), now = countPieces(playChess), opp = color === 'w' ? 'b' : 'w';
+    ['p', 'n', 'b', 'r', 'q'].forEach(function(t){
+      var n = Math.max(0, s0[opp][t] - now[opp][t]);
+      for (var i = 0; i < n; i++) res.caps.push(t);
+    });
+    res.plus = points(now[color]) - points(now[opp]);
+    return res;
+  }
+  // Match score from every finished game between the two.
+  var gamesLog = {};
+  function scoreFor(role){
+    var ids = Object.keys(gamesLog); if (!ids.length) return null;
+    var w = 0, d = 0;
+    ids.forEach(function(k){ var g = gamesLog[k]; if (!g) return; if (g.w === role) w++; else if (g.w === 'draw') d++; });
+    var pts = w + d / 2;
+    return String(pts).replace('.5', '\u00bd');
+  }
+  function logFinishedGame(g){
+    if (!DB || !g || g.status !== 'over' || g.reason === 'abandoned' || !g.id) return;
+    if (gamesLog[g.id]) return;
+    DB.set('games/' + g.id, { w: g.winner || 'draw', r: g.reason || '', n: (g.moves || []).length, t: g.endedAt || nowS() });
+  }
+
   function renderPlayBoard(){
     var board = document.getElementById('playBoard'); if (!board) return;
     var c = playChess || new Chess();
