@@ -4780,6 +4780,39 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     log.scrollTop = log.scrollHeight;
   }
 
+
+  // ---------- phone Back button ----------
+  // The app is one page, so Back would close it. While anything is open on
+  // top (a dialog, the Library, a file in Monitor, another tab) we keep one
+  // extra history entry; Back then closes the top thing instead.
+  var backGuard = false, skipPop = 0;
+  function layerOpen(){
+    return pinBackdrop.classList.contains('open') || modalBackdrop.classList.contains('open') ||
+      (drawer.classList.contains('open') && !isThreeCol()) || !!monFile.key || !!state.preview ||
+      (progress.mode && progress.mode !== 'puzzles');
+  }
+  function closeTopLayer(){
+    if (pinBackdrop.classList.contains('open')){ closePin(); return; }
+    if (modalBackdrop.classList.contains('open')){ closeModal(); return; }
+    if (drawer.classList.contains('open') && !isThreeCol()){ closeDrawer(); return; }
+    if (monFile.key){ closeMonFile(); renderMonitor(); return; }
+    if (state.preview){ exitPreview(); return; }
+    if (progress.mode && progress.mode !== 'puzzles') setMode('puzzles');
+  }
+  function syncBack(){
+    var open = layerOpen();
+    if (open && !backGuard){ try{ history.pushState({ vgGuard:1 }, ''); backGuard = true; }catch(e){} }
+    else if (!open && backGuard && history.state && history.state.vgGuard){ backGuard = false; skipPop++; history.back(); }
+  }
+  window.addEventListener('popstate', function(){
+    if (skipPop){ skipPop--; return; }
+    backGuard = false;
+    if (layerOpen()) closeTopLayer();
+    setTimeout(syncBack, 0);
+  });
+  document.addEventListener('click', function(){ setTimeout(syncBack, 0); }, true);
+  document.addEventListener('keydown', function(){ setTimeout(syncBack, 0); }, true);
+
   // ---------- tabs: Puzzles | Custom Positions ----------
   var modeBtns = document.querySelectorAll('.mode');
   var chessLabel = null;
@@ -4841,6 +4874,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     } else if (progress.mode === 'play' || progress.mode === 'monitor') progress.mode = 'puzzles';
   }
   boot();
+  setTimeout(syncBack, 0);
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     window.addEventListener('load', function(){ navigator.serviceWorker.register('service-worker.js').catch(function(){}); });
