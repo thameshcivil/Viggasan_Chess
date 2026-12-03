@@ -280,6 +280,12 @@ Realtime Database**.
   shown, wrong moves and hints, per file;
 - puzzles per day for the last 7, 14 or 30 days, with the time spent each day;
 - his rating trend, and solved / wrong / total for every book and PGN file;
+- **tap a file** to see every puzzle in it, coloured: green solved, red
+  wrong, pink answer shown, outlined opened, blank not opened (filter by each),
+  grouped by topic. A small number on a square is how many wrong moves he
+  made there. Tap a puzzle for its position, the full solution, each try and
+  every wrong move on a board (his move red, correct move green, which move
+  of the solution he got stuck on);
 - an **Activity** list (all, wrong moves, Hint & Reveal, solved, settings).
   Tap a wrong move to see the position, the move he played (red) and the
   correct move (green), with the reason it was wrong.

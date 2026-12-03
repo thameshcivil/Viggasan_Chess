@@ -411,6 +411,25 @@
   .mon-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
   .mon-daysep{ font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); padding:10px 0 4px; }
   .mon-ev{ border-top:1px dotted var(--rule-soft); }
+  .mon-file-btn{ width:100%; border:none; border-top:1px dotted var(--rule-soft); background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+  .mon-file-btn:hover .mon-file-name{ color:var(--accent); }
+  .mon-file-btn .mon-file-name::after{ content:" \203A"; color:var(--accent); }
+  .mon-back{ margin:4px 0 8px; }
+  .mon-file-title{ margin:4px 0 10px; }
+  .mon-group{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:12px 0 6px; border-top:1px dotted var(--rule-soft); font-weight:600; font-size:14px; }
+  .mon-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:5px; }
+  .mon-num{ position:relative; min-height:40px; border:1px solid var(--rule); background:transparent; color:var(--ink-dim); font-family:var(--mono); font-size:13px; cursor:pointer; }
+  .mon-num sup{ position:absolute; top:1px; right:3px; font-size:9px; color:var(--ink); }
+  .mon-num.st-s{ background:var(--good); border-color:var(--good); color:#10200c; }
+  .mon-num.st-w{ background:var(--bad); border-color:var(--bad); color:#fff; }
+  .mon-num.st-r{ background:color-mix(in srgb, var(--bad) 35%, transparent); border-color:var(--bad); color:var(--ink); }
+  .mon-num.st-o{ border-color:var(--accent); color:var(--accent); }
+  .mon-legend .shown::before{ background:color-mix(in srgb, var(--bad) 35%, transparent); border:1px solid var(--bad); }
+  .mon-legend .open::before{ border:1px solid var(--accent); }
+  .mon-legend .none::before{ border:1px solid var(--rule); }
+  .mon-pz h3{ margin-top:16px; }
+  .mon-sol{ font-family:var(--mono); font-size:14px; line-height:1.6; }
+  .mon-wrong{ padding-left:0; border-top:1px dotted var(--rule-soft); padding-top:10px; }
   .mon-ev-top{ width:100%; display:flex; align-items:flex-start; gap:8px; padding:8px 0; border:none; background:none; color:var(--ink); text-align:left; font:inherit; font-size:13px; cursor:pointer; }
   .mon-ev-ic{ flex:0 0 22px; text-align:center; }
   .mon-ev-tx{ flex:1; min-width:0; }
@@ -3008,7 +3027,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   }
   function loadCurrentItemIfPuzzle(){ refreshHelpButtons(); }
   var modalKind = 'stats';
-  function rerenderModal(){ if (modalKind === 'settings') renderSettingsModal(); else if (modalKind === 'play') return; else renderStatsModal(); }
+  function rerenderModal(){ if (modalKind === 'settings') renderSettingsModal(); else if (modalKind === 'play' || modalKind === 'mon') return; else renderStatsModal(); }
   function openSettings(scopeKey){
     var k = (typeof scopeKey === 'string') ? scopeKey : (state.collectionKey || null);
     if (!hasPin()){
@@ -3715,8 +3734,199 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     }).filter(Boolean);
     upd.summary = { rating: progress.rating, updated: Date.now(), files: files,
                     history: (progress.history || []).slice(-150).map(function(h){ return [h.t, h.rating]; }) };
-    DB.update('child', upd).catch(function(){});
+    famFileDetail(upd);
+    DB.update('child', upd).then(famSentOk, function(){ famPending = {}; });
   }
+  // ---------- per-puzzle detail for the parent ----------
+  // The tab sends, for each book/PGN file: its puzzles (number, topic,
+  // position, solution), one status letter per puzzle, and the wrong moves
+  // and tries of every puzzle he has touched. Each part is only re-sent
+  // when it changed.
+  var SENT_KEY = 'vigaasan_famsent_v1';
+  var famSent = (function(){ try{ return JSON.parse(safeGet(SENT_KEY)) || {}; }catch(e){ return {}; } })();
+  function dbKey(k){ return String(k).replace(/[.#$\[\]\/]/g, '_'); }
+  function strHash(s){ var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
+  function puzzleStatusLetter(colKey, it){
+    var k = keyFor(colKey, it);
+    if (progress.solved[k]) return 's';
+    if (progress.wrong && progress.wrong[k]) return 'w';
+    if (progress.viewed[k]) return 'r';
+    if (progress.opened[k]) return 'o';
+    return '.';
+  }
+  function famFileDetail(upd){
+    allCollectionKeys().forEach(function(key){
+      var col = collectionFor(key); if (!col) return;
+      var puz = col.items.filter(function(it){ return it.type === 'puzzle'; });
+      var sk = dbKey(key);
+      var label = col.kind === 'custom' ? col.shortLabel : col.label;
+      var items = { label: label, list: puz.map(function(it){ return [it.num, it.chapter || '', it.fen, (it.moves || []).join(' '), it.title || '']; }) };
+      var status = puz.map(function(it){ return puzzleStatusLetter(key, it); }).join('');
+      var tries = {};
+      puz.forEach(function(it, i){
+        var rk = keyFor(key, it), m = mistakesFor(rk), a = attemptsFor(rk);
+        if (!m.length && !a.length) return;
+        tries[i] = { m: m.slice(-40).map(function(x){ return { t:x.t, fen:x.fen, from:x.from, to:x.to, san:x.san, exp:x.exp || null, ef:x.ef || null, et:x.et || null, ply:x.ply || 0, why:x.why || null }; }),
+                     a: a.slice(-20) };
+      });
+      [['fileItems/' + sk, items], ['fileStatus/' + sk, { label: label, s: status }], ['fileTries/' + sk, tries]].forEach(function(p){
+        var j = JSON.stringify(p[1]), h = strHash(j);
+        if (famSent[p[0]] !== h){ upd[p[0]] = JSON.parse(j); famPending[p[0]] = h; }
+      });
+    });
+  }
+  var famPending = {};
+  function famSentOk(){
+    Object.keys(famPending).forEach(function(k){ famSent[k] = famPending[k]; });
+    famPending = {};
+    safeSet(SENT_KEY, JSON.stringify(famSent));
+  }
+
+  // Parent: one file, every puzzle coloured by his result.
+  var monFile = { key:null, items:null, status:null, tries:null, unsub:[], filter:'all' };
+  function openMonFile(fileKey){
+    closeMonFile();
+    var sk = dbKey(fileKey);
+    monFile.key = sk; monFile.items = monFile.status = monFile.tries = null; monFile.filter = 'all';
+    monFile.unsub.push(DB.on('child/fileItems/' + sk, function(v){ monFile.items = v; renderMonitor(); }));
+    monFile.unsub.push(DB.on('child/fileStatus/' + sk, function(v){ monFile.status = v; renderMonitor(); }));
+    monFile.unsub.push(DB.on('child/fileTries/' + sk, function(v){ monFile.tries = v || {}; renderMonitor(); }));
+    document.getElementById('monitorView').scrollTop = 0;
+    renderMonitor();
+  }
+  function closeMonFile(){
+    monFile.unsub.forEach(function(u){ try{ u(); }catch(e){} });
+    monFile.unsub = []; monFile.key = null;
+  }
+  var ST_NAME = { s:'solved', w:'wrong', r:'answer shown', o:'opened, not answered', '.':'not opened' };
+  var MON_FILE_FILTERS = [['all', 'All'], ['w', 'Wrong'], ['r', 'Answer shown'], ['o', 'Opened'], ['.', 'Not opened'], ['s', 'Solved']];
+  function renderMonFile(v){
+    var back = el('button', 'btn quiet mon-back', '← All files');
+    back.addEventListener('click', function(){ closeMonFile(); renderMonitor(); });
+    v.appendChild(back);
+    var it = monFile.items, st = monFile.status, tr = monFile.tries || {};
+    if (!it || !st){
+      v.appendChild(el('h2', 'mon-file-title', st && st.label || (it && it.label) || ''));
+      v.appendChild(el('p', 'set-hint', (it === null && st === null) ? 'Waiting for ' + famName('child') + '’s tab to send this file — open the app on the tab while it is online.' : 'Loading…'));
+      return;
+    }
+    var list = it.list || [], s = st.s || '';
+    v.appendChild(el('h2', 'mon-file-title', it.label));
+    var cnt = { s:0, w:0, r:0, o:0, '.':0 };
+    for (var i = 0; i < list.length; i++) cnt[s[i] || '.']++;
+    var tiles = el('div', 'mon-tiles');
+    tiles.appendChild(statTile('solved', cnt.s, 'good'));
+    tiles.appendChild(statTile('wrong', cnt.w, 'bad'));
+    tiles.appendChild(statTile('answer shown', cnt.r));
+    tiles.appendChild(statTile('opened only', cnt.o));
+    tiles.appendChild(statTile('not opened', cnt['.']));
+    v.appendChild(tiles);
+    var leg = el('div', 'mon-legend');
+    leg.innerHTML = '<span class="lg good">solved</span><span class="lg bad">wrong</span><span class="lg shown">answer shown</span><span class="lg open">opened</span><span class="lg none">not opened</span>';
+    v.appendChild(leg);
+    var chips = el('div', 'mon-chips');
+    MON_FILE_FILTERS.forEach(function(f){
+      var b = el('button', 'seg-btn' + (monFile.filter === f[0] ? ' on' : ''), f[1] + (f[0] === 'all' ? '' : ' (' + cnt[f[0]] + ')'));
+      b.addEventListener('click', function(){ monFile.filter = f[0]; renderMonitor(); });
+      chips.appendChild(b);
+    });
+    v.appendChild(chips);
+    var groups = [], byName = {};
+    list.forEach(function(p, i){
+      var g = p[1] || 'Puzzles';
+      if (!byName[g]){ byName[g] = { name:g, idx:[] }; groups.push(byName[g]); }
+      byName[g].idx.push(i);
+    });
+    var useGroups = groups.length > 1 && groups.length <= list.length / 2;
+    if (!useGroups) groups = [{ name:'', idx: list.map(function(_, i){ return i; }) }];
+    var shown = 0;
+    groups.forEach(function(g){
+      var idx = g.idx.filter(function(i){ return monFile.filter === 'all' || (s[i] || '.') === monFile.filter; });
+      if (!idx.length) return;
+      shown += idx.length;
+      var gs = { s:0, w:0 }; g.idx.forEach(function(i){ if (s[i] === 's') gs.s++; else if (s[i] === 'w' || s[i] === 'r') gs.w++; });
+      if (useGroups){
+        var gh = el('div', 'mon-group');
+        gh.appendChild(el('span', 'mon-group-name', g.name));
+        gh.appendChild(el('span', 'mon-file-n', gs.s + ' ✓ · ' + gs.w + ' ✗ · of ' + g.idx.length));
+        v.appendChild(gh);
+      }
+      var grid = el('div', 'mon-grid');
+      idx.forEach(function(i){
+        var c = s[i] || '.';
+        var b = el('button', 'mon-num st-' + (c === '.' ? 'none' : c), String(list[i][0]));
+        var nm = tr[i] && tr[i].m ? tr[i].m.length : 0;
+        if (nm) b.appendChild(el('sup', null, nm));
+        b.setAttribute('aria-label', 'No. ' + list[i][0] + ': ' + ST_NAME[c] + (nm ? ', ' + nm + ' wrong moves' : ''));
+        b.addEventListener('click', function(){ showMonPuzzle(i); });
+        grid.appendChild(b);
+      });
+      v.appendChild(grid);
+    });
+    if (!shown) v.appendChild(el('p', 'set-hint', 'No puzzles here.'));
+    v.appendChild(el('p', 'set-hint', 'Small numbers on a square = how many wrong moves he made there. Tap a puzzle to see the position, the solution and every wrong move.'));
+  }
+  function solutionText(fen, line){
+    var c = new Chess(); if (!c.load(fen)) return line;
+    var moves = (line || '').split(' ').filter(Boolean), out = [], no = parseInt(fen.split(' ')[5], 10) || 1;
+    moves.forEach(function(m, k){
+      var turn = c.turn(), mv = c.move(m, { sloppy:true });
+      var san = mv ? mv.san : m;
+      if (turn === 'w') out.push(no + '. ' + san);
+      else { out.push((k === 0 ? no + '… ' : '') + san); no++; }
+    });
+    return out.join(' ');
+  }
+  var RES_TXT = { solved:'solved', revealed:'answer shown', timeout:'out of time', out:'out of attempts', left:'left it' };
+  function showMonPuzzle(i){
+    var p = monFile.items.list[i], c = (monFile.status.s || '')[i] || '.', t = (monFile.tries || {})[i] || {};
+    modalKind = 'mon';
+    modalEl.innerHTML = '';
+    var head = el('div', 'modal-head'), ht = el('div');
+    ht.appendChild(el('div', 'kicker', monFile.items.label + (p[1] ? ' · ' + p[1] : '')));
+    ht.appendChild(el('h2', null, 'No. ' + p[0]));
+    var close = el('button', 'modal-close', '✕'); close.setAttribute('aria-label', 'Close'); close.addEventListener('click', closeModal);
+    head.appendChild(ht); head.appendChild(close); modalEl.appendChild(head);
+    var sec = el('div', 'section mon-pz');
+    sec.appendChild(el('span', 'stamp ' + (c === 's' ? 'solved' : (c === 'w' || c === 'r') ? 'revealed' : ''), ST_NAME[c]));
+    var cc = new Chess(); cc.load(p[2]);
+    sec.appendChild(el('p', 'set-hint', (cc.turn() === 'w' ? 'White' : 'Black') + ' to move' + (p[4] && p[4] !== p[1] && p[4] !== '?' ? ' · ' + p[4] : '')));
+    sec.appendChild(miniBoard(p[2], {}));
+    sec.appendChild(el('h3', 'kicker', 'Solution'));
+    sec.appendChild(el('p', 'mon-sol', solutionText(p[2], p[3]) || '—'));
+    var m = t.m || [], a = t.a || [];
+    if (a.length){
+      sec.appendChild(el('h3', 'kicker', 'Tries (' + a.length + ')'));
+      var al = el('div', 'mon-tries');
+      a.forEach(function(x){
+        al.appendChild(el('div', 'mon-file', new Date(x.t).toLocaleString(undefined, { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) +
+          ' — ' + (RES_TXT[x.r] || x.r || '') + ' · ' + (x.w || 0) + ' wrong · ' + (x.h || 0) + ' hints · ' + formatTime(x.ms || 0)));
+      });
+      sec.appendChild(al);
+    }
+    sec.appendChild(el('h3', 'kicker', 'Wrong moves (' + m.length + ')'));
+    if (!m.length) sec.appendChild(el('p', 'set-hint', 'None.'));
+    var total = (p[3] || '').split(' ').filter(Boolean).length;
+    m.slice().reverse().forEach(function(x){
+      var row = el('div', 'mon-ev-det mon-wrong');
+      row.appendChild(miniBoard(x.fen, { bad: [x.from, x.to], good: x.ef ? [x.ef, x.et] : [] }));
+      var info = el('div', 'mon-ev-info');
+      var step = total ? ' (stuck at move ' + (Math.floor((x.ply || 0) / 2) + 1) + ' of ' + Math.ceil(total / 2) + ')' : '';
+      info.appendChild(el('p', null, 'He played ' + x.san + ' (red)' + step + '.'));
+      if (x.exp) info.appendChild(el('p', null, 'Correct: ' + x.exp + ' (green).'));
+      if (x.why) info.appendChild(el('p', 'set-hint', x.why));
+      info.appendChild(el('p', 'set-hint', new Date(x.t).toLocaleString(undefined, { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })));
+      row.appendChild(info);
+      sec.appendChild(row);
+    });
+    modalEl.appendChild(sec);
+    modalBackdrop.classList.add('open');
+    var w = sec.clientWidth || 300;
+    Array.prototype.forEach.call(sec.querySelectorAll('.mini-diagram'), function(d, k){
+      d.style.setProperty('--sq', Math.max(24, Math.min(k === 0 ? 44 : 30, Math.floor((w - 40) / 8 / (k === 0 ? 1 : 1.5)))) + 'px');
+    });
+  }
+
   // Time on task: counted while the app is in front and he touched it in
   // the last two minutes.
   var lastTouch = Date.now(), lastTick = Date.now();
@@ -4043,7 +4253,8 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     head.appendChild(el('div', 'kicker', 'Monitor'));
     head.appendChild(el('h2', null, famName('child') + '’s activity'));
     v.appendChild(head);
-    if (!DB){ v.appendChild(el('p', 'set-hint', famLinked() ? 'Connecting…' : 'Link this phone first: ⚙ Settings → Family link.')); return; }
+    if (!DB){ v.appendChild(el('p', 'set-hint', famLinked() ? 'Connecting\u2026' : 'Link this phone first: \u2699 Settings \u2192 Family link.')); return; }
+    if (monFile.key){ renderMonFile(v); fitMiniBoards(v); return; }
     var mh = el('div', 'mon-head'); mh.id = 'monHead'; v.appendChild(mh); renderMonitorHead();
 
     var tk = todayStr(), td = mon.days[tk], c = dayCounts(td);
@@ -4108,7 +4319,8 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       var fs = el('div', 'mon-card');
       fs.appendChild(el('h3', 'kicker', 'Books & PGN files'));
       mon.summary.files.forEach(function(f){
-        var row = el('div', 'mon-file');
+        var row = el('button', 'mon-file mon-file-btn');
+        row.addEventListener('click', function(){ openMonFile(f.key); });
         row.appendChild(el('span', 'mon-file-name', f.label));
         row.appendChild(el('span', 'mon-file-n', f.solved + ' ✓ · ' + (f.wrong || 0) + ' ✗ · of ' + f.total));
         var bar = el('div', 'mon-bar'), g = el('i', 'good'), b = el('i', 'bad');
@@ -4117,7 +4329,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
         bar.appendChild(g); bar.appendChild(b); row.appendChild(bar);
         fs.appendChild(row);
       });
-      fs.appendChild(el('p', 'set-hint', 'Updated ' + ago(mon.summary.updated) + '.'));
+      fs.appendChild(el('p', 'set-hint', 'Tap a file to see every puzzle: solved, wrong or not answered, and where he went wrong. Updated ' + ago(mon.summary.updated) + '.'));
       v.appendChild(fs);
     }
 
@@ -4162,6 +4374,9 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     });
     v.appendChild(es);
     document.getElementById('monitorView').scrollTop = keepScroll;
+    fitMiniBoards(v);
+  }
+  function fitMiniBoards(v){
     var dg = v.querySelectorAll('.mini-diagram');
     Array.prototype.forEach.call(dg, function(d){ d.style.setProperty('--sq', Math.max(22, Math.min(34, Math.floor((v.clientWidth - 60) / 8 / 1.6))) + 'px'); });
   }
