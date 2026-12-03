@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -88,3 +88,12 @@ jobs:
           path: vigaasans-chess-board.apk
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publish the APK as the "latest" release (stable download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest vigaasans-chess-board.apk --repo "$GITHUB_REPOSITORY" \
+            --title "Vigaasan's Chess Board (build ${{ github.run_number }})" \
+            --notes "Latest Android APK, built from ${GITHUB_SHA::7}." --target "$GITHUB_SHA"
