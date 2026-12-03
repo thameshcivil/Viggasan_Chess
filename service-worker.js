@@ -2,7 +2,7 @@
 // The page itself is fetched network-first, so a new version shows up on
 // the next launch instead of a visit or two later; everything else
 // (icons, chess.js, fonts) is served cache-first and refreshed quietly.
-const CACHE_NAME = 'vigaasan-chess-v23';
+const CACHE_NAME = 'vigaasan-chess-v24';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -44,6 +44,8 @@ function cacheable(res) {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  // Live database traffic (family link) must never come from the cache.
+  if (/firebaseio\.com|firebasedatabase\.app|googleapis\.com/.test(new URL(req.url).hostname)) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(

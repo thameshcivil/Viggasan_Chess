@@ -265,3 +265,60 @@ Built-in content comes from `Practical-chessendings.pgn` and
 [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 from cdnjs. Fonts are
 Newsreader and JetBrains Mono from Google Fonts. The Android app is a plain
 Android WebView project (no extra libraries).
+
+
+## Family link: monitor and play (parent's phone ↔ son's tab)
+
+The same app runs on both devices. Your phone becomes the **parent's phone**
+and gets two extra tabs: **👁 Monitor** and **⚔ Play**. The son's tab gets
+**⚔ Play**. The two devices talk through the family's own free **Firebase
+Realtime Database**.
+
+**Monitor** shows:
+- whether he is using the app now, or when he was last seen;
+- **Today**: time practised, puzzles opened, solved, wrong and with the answer
+  shown, wrong moves and hints, per file;
+- puzzles per day for the last 7, 14 or 30 days, with the time spent each day;
+- his rating trend, and solved / wrong / total for every book and PGN file;
+- an **Activity** list (all, wrong moves, Hint & Reveal, solved, settings).
+  Tap a wrong move to see the position, the move he played (red) and the
+  correct move (green), with the reason it was wrong.
+
+**Play**: either device can send an invite: pick your colour, a clock
+(none to 30 min each) and the start (a normal game, the puzzle open in the
+Puzzles tab, or a pasted FEN). The other device accepts and you play live, with
+draw offers, resigning, clocks and a chat with emoji and quick phrases.
+
+The tab saves what he does even without internet and sends it when it is
+back online.
+
+### Setting it up (once)
+1. Go to <https://console.firebase.google.com>, **Add project** (Analytics
+   isn't needed).
+2. **Build → Realtime Database → Create database**, pick a location near you,
+   start in **locked mode**. On the **Rules** tab, paste and **Publish**:
+   ```json
+   {
+     "rules": {
+       ".read": false,
+       ".write": false,
+       "families": {
+         "$fid": {
+           ".read": "$fid.length >= 20",
+           ".write": "$fid.length >= 20"
+         }
+       }
+     }
+   }
+   ```
+3. **Project settings (⚙) → Your apps → Web (</>)**, register an app, and copy
+   the `firebaseConfig` block (it must include `databaseURL`).
+4. On **both** devices: ⚙ Settings → **Family link** → paste the config →
+   **Save config**.
+5. On the **son's tab**: *This device is* → **Son's tab** → **Create family
+   code**.
+6. On **your phone**: *This device is* → **Parent's phone** → type the code →
+   **Link**.
+
+The 20-character family code is the key to your family's data: only devices
+with the code can read it. Unlink in the same place.

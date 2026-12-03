@@ -367,6 +367,88 @@
   .editor-view{ display:none; flex:1; min-height:0; }
   body.mode-editor .editor-view{ display:block; }
   body.mode-editor .layout, body.mode-editor footer.bottom{ display:none !important; }
+  body.mode-editor .side-view{ display:none; }
+  body.mode-play #playView, body.mode-monitor #monitorView{ display:block; overflow-y:auto; }
+  body.mode-play .layout, body.mode-play footer.bottom, body.mode-monitor .layout, body.mode-monitor footer.bottom{ display:none !important; }
+  .mode[hidden]{ display:none; }
+  .mode.has-dot::before{ content:""; position:absolute; top:8px; right:12%; width:8px; height:8px; border-radius:50%; background:var(--bad); }
+  .modes .mode{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* family link */
+  .fam-status{ font-family:var(--mono); font-size:12px; color:var(--ink-faint); margin:4px 0 6px; }
+  .fam-status.on{ color:var(--good); }
+  .fam-input{ width:100%; box-sizing:border-box; margin:6px 0; padding:8px; border:1px solid var(--rule); background:var(--panel); color:var(--ink); font-family:var(--mono); font-size:12px; }
+  .fam-name{ display:block; margin-top:8px; }
+  .fam-code{ font-family:var(--mono); font-size:18px; letter-spacing:1px; padding:10px; margin:6px 0; border:1px dashed var(--accent); text-align:center; user-select:all; -webkit-user-select:all; word-break:break-all; }
+  .fam-go{ width:100%; margin-top:12px; }
+  /* monitor */
+  .mon-wrap{ max-width:760px; margin:0 auto; }
+  .mon-head{ display:flex; align-items:center; gap:12px; padding:10px 0 14px; border-bottom:1px solid var(--rule-soft); }
+  .mon-who{ flex:1; display:flex; flex-direction:column; }
+  .mon-who b{ font-size:18px; }
+  .mon-rating{ text-align:right; display:flex; flex-direction:column; }
+  .mon-rating b{ font-size:22px; color:var(--accent); font-family:var(--mono); }
+  .mon-dot{ display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--ink-faint); flex:0 0 auto; margin-right:6px; }
+  .mon-dot.on{ background:var(--good); box-shadow:0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+  .mon-card{ padding:14px 0; border-bottom:1px solid var(--rule-soft); }
+  .mon-card-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .mon-tiles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:8px; margin-top:8px; }
+  .mon-tile{ border:1px solid var(--rule); padding:8px; display:flex; flex-direction:column; gap:2px; }
+  .mon-tile b{ font-size:20px; font-family:var(--mono); }
+  .mon-tile span{ font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.06em; }
+  .mon-tile.good b{ color:var(--good); } .mon-tile.bad b{ color:var(--bad); }
+  .mon-chart{ width:100%; height:auto; display:block; margin-top:8px; }
+  .mon-chart .mon-lbl{ font-size:9px; fill:var(--ink-faint); font-family:var(--mono); }
+  .mon-chart .mon-num{ font-size:9px; fill:var(--ink); font-family:var(--mono); }
+  .mon-legend{ display:flex; gap:14px; font-size:11px; color:var(--ink-faint); margin-top:4px; }
+  .mon-legend .lg::before{ content:""; display:inline-block; width:9px; height:9px; margin-right:5px; vertical-align:-1px; }
+  .mon-legend .good::before{ background:var(--good); } .mon-legend .bad::before{ background:var(--bad); } .mon-legend .dim::before{ background:var(--ink-faint); }
+  .mon-files, .mon-days{ margin-top:8px; }
+  .mon-file{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; padding:6px 0; border-top:1px dotted var(--rule-soft); font-size:13px; }
+  .mon-file-name{ font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .mon-file-n{ font-family:var(--mono); font-size:12px; color:var(--ink-dim); }
+  .mon-bar{ flex:1 0 100%; height:5px; background:var(--rule-soft); display:flex; }
+  .mon-bar i{ display:block; height:100%; } .mon-bar i.good{ background:var(--good); } .mon-bar i.bad{ background:var(--bad); }
+  .mon-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .mon-daysep{ font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); padding:10px 0 4px; }
+  .mon-ev{ border-top:1px dotted var(--rule-soft); }
+  .mon-ev-top{ width:100%; display:flex; align-items:flex-start; gap:8px; padding:8px 0; border:none; background:none; color:var(--ink); text-align:left; font:inherit; font-size:13px; cursor:pointer; }
+  .mon-ev-ic{ flex:0 0 22px; text-align:center; }
+  .mon-ev-tx{ flex:1; min-width:0; }
+  .mon-ev-t{ font-family:var(--mono); font-size:11px; color:var(--ink-faint); }
+  .ev-wrong .mon-ev-ic, .ev-finishedWrong .mon-ev-ic{ color:var(--bad); font-weight:700; }
+  .ev-solved .mon-ev-ic{ color:var(--good); font-weight:700; }
+  .mon-ev-det{ display:flex; flex-wrap:wrap; gap:12px; padding:4px 0 12px 30px; }
+  .mon-ev-info{ flex:1 1 160px; font-size:13px; }
+  .mon-ev-info p{ margin:0 0 6px; }
+  .mini-diagram{ margin-left:0; justify-content:start; --sq:28px; }
+  .mini-diagram .sq{ cursor:default; }
+  /* play */
+  .play-status{ display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:4px 0 10px; font-size:14px; }
+  .play-grid{ display:flex; flex-direction:column; gap:14px; }
+  .play-board-col{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .play-diagram{ margin-left:0; justify-content:start; }
+  .play-clock{ display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border:1px solid var(--rule); font-size:13px; }
+  .play-clock.running{ border-color:var(--accent); }
+  .play-clock .pc-time{ font-family:var(--mono); font-size:18px; }
+  .play-clock.low .pc-time{ color:var(--bad); }
+  .play-side{ display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .play-acts{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .play-moves{ display:flex; flex-wrap:wrap; gap:2px 8px; max-height:110px; overflow-y:auto; font-family:var(--mono); font-size:13px; }
+  .play-moves .mv-no{ color:var(--ink-faint); }
+  .play-chat{ border-top:1px solid var(--rule-soft); padding-top:8px; }
+  .chat-log{ max-height:160px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; margin:6px 0; }
+  .chat-msg{ align-self:flex-start; max-width:85%; padding:6px 9px; border:1px solid var(--rule); font-size:14px; }
+  .chat-msg.me{ align-self:flex-end; border-color:var(--accent); }
+  .chat-who{ display:block; font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.06em; }
+  .chat-quick{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chat-q{ min-height:34px; padding:0 10px; border:1px solid var(--rule); background:transparent; color:var(--ink); cursor:pointer; font-size:15px; }
+  .chat-form{ display:flex; gap:6px; align-items:center; }
+  .chat-form .fam-input{ flex:1; }
+  @media (orientation: landscape) and (min-width: 700px){
+    .play-grid{ flex-direction:row; align-items:flex-start; }
+    .play-board-col{ flex:0 0 auto; }
+    .play-side{ flex:1; }
+  }
 
   /* ---------- settings sheet ---------- */
   .set-row{ padding:12px 0; border-bottom:1px solid var(--rule-soft); }
@@ -607,10 +689,18 @@
   <nav class="modes" role="tablist" aria-label="Sections">
     <button class="mode active" data-mode="puzzles" role="tab" aria-selected="true">♞ Puzzles</button>
     <button class="mode" data-mode="editor" role="tab" aria-selected="false">✎ Custom Positions</button>
+    <button class="mode" data-mode="play" role="tab" aria-selected="false" hidden>⚔ Play</button>
+    <button class="mode" data-mode="monitor" role="tab" aria-selected="false" hidden>👁 Monitor</button>
   </nav>
 
   <section class="editor-view" id="editorView" aria-label="Custom positions">
     <div class="ed-wrap" id="editorBody"></div>
+  </section>
+  <section class="editor-view side-view" id="playView" aria-label="Play">
+    <div class="ed-wrap" id="playBody"></div>
+  </section>
+  <section class="editor-view side-view" id="monitorView" aria-label="Monitor">
+    <div class="ed-wrap mon-wrap" id="monitorBody"></div>
   </section>
 
   <div class="layout" id="layout">
@@ -742,9 +832,11 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   var LIB_ITEM_PREFIX = 'ledgerboard_pgn_v1:';
   var storageOK = true;
 
-  function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ storageOK = false; return null; } }
-  function safeSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ storageOK = false; return false; } }
-  function safeRemove(k){ try{ localStorage.removeItem(k); }catch(e){ storageOK = false; } }
+  // ?mocksync=1&dev=NAME (testing only) keeps each pretend device's data apart.
+  var DEV_NS = (function(m){ return m && /[?&]mocksync=1/.test(location.search) ? 'dev_' + m[1] + ':' : ''; })(location.search.match(/[?&]dev=(\w+)/));
+  function safeGet(k){ try{ return localStorage.getItem(DEV_NS + k); }catch(e){ storageOK = false; return null; } }
+  function safeSet(k, v){ try{ localStorage.setItem(DEV_NS + k, v); return true; }catch(e){ storageOK = false; return false; } }
+  function safeRemove(k){ try{ localStorage.removeItem(DEV_NS + k); }catch(e){ storageOK = false; } }
 
   function freshProgress(keep){
     keep = keep || {};
@@ -1467,6 +1559,11 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     saveProgress();
     renderAttempts();
     var am = $('attMeter'); if (am) am.textContent = 'Attempts: ' + list.length;
+    var fi = famPuzzleInfo(item);
+    fi.fen = fen; fi.san = san; fi.from = from; fi.to = to;
+    if (exp){ fi.exp = exp.san; fi.ef = exp.from; fi.et = exp.to; }
+    if (ex && ex.text) fi.why = ex.text;
+    famHook('wrong', fi);
   }
   function moveLabel(item, ply){
     var startWhite = item.fen.split(' ')[1] === 'w', full = parseInt(item.fen.split(' ')[5], 10) || 1;
@@ -1640,6 +1737,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     state.hintsUsed = 0;
     state.startTime = Date.now();
     state.att = { key:key, start:state.startTime, done:false };
+    if (item.type === 'puzzle' && !state.locked) famHook('open', famPuzzleInfo(item));
     renderPuzzle(item);
     if (state.locked) setFeedback(state.solved ? 'good' : 'bad', (state.solved ? 'Already solved \u2713' : 'Answered wrong \u2717') +
       ' \u2014 this result stays until the whole file is reset (\u21ba in the Library).');
@@ -2157,6 +2255,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     state.locked = true;
     var delta = wasRevealed ? 0 : applyRatingUpdate(item, solveScore(), elapsed);
     saveProgress();
+    if (!wasRevealed){ var fiS = famPuzzleInfo(item); fiS.ms = elapsed; fiS.delta = delta; famHook(wasWrong ? 'finishedWrong' : 'solved', fiS); }
     endAttempt('solved');
     renderAttempts();
     var deltaTxt = delta ? ('  ·  Rating ' + progress.rating + ' (' + (delta > 0 ? '+' : '') + delta + ')') : '';
@@ -2202,6 +2301,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     var exp = expectedMove(item);
     if (!exp){ showToast('No hint available.'); return; }
     state.hintsUsed++;
+    famHook('hint', famPuzzleInfo(item));
     var s = squareEl(exp.from);
     if (s){
       var mark = el('span', 'hintmark');
@@ -2231,6 +2331,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     var key = recordKey(item);
     state.revealed = true;
     state.selected = null;
+    if (!state.solved && !state.locked){ var fiR = famPuzzleInfo(item); fiR.code = code || 'revealed'; famHook('reveal', fiR); }
     if (!state.solved){
       progress.viewed[key] = true;
       applyRatingUpdate(item, 0, Date.now() - state.startTime);
@@ -2604,6 +2705,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     if (state.collection) loadCurrentItem(); else renderTree();
     if (modalBackdrop.classList.contains('open')) rerenderModal();
     showToast('Reset: ' + scope.label);
+    famHook('reset', { label: scope.label });
   }
   var GEAR_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   function gearButton(label, onClick){
@@ -2714,12 +2816,15 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     pinDialog('check', reason, fn);
   }
 
+  var SETTING_NAMES = { showMoves:'Valid moves', maxAttempts:'Attempts per puzzle', timeLimit:'Time per puzzle', replyMs:'Opponent speed', sortTopics:'Sort topics', helpMode:'Hint & Reveal', sound:'Sound', vibrate:'Vibration', shake:'Shake' };
+  var SETTING_VALUE = { showMoves:function(v){ return v ? 'Show' : 'Hide'; }, maxAttempts:function(v){ return v ? v : 'Unlimited'; }, timeLimit:function(v){ return v ? (v >= 60 ? v / 60 + ' min' : v + ' s') : 'Off'; } };
   var settingsScope = null;   // null = defaults for all files, else a collection key
   function setSetting(key, value){
     if (settingsScope && PER_FILE.indexOf(key) !== -1){
       (progress.colSettings[settingsScope] = progress.colSettings[settingsScope] || {})[key] = value;
     } else G()[key] = value;
     saveProgress();
+    if (key !== 'pinHash') famHook('setting', { key:key, name: SETTING_NAMES[key] || key, value: String(SETTING_VALUE[key] ? SETTING_VALUE[key](value) : value), scope: settingsScope ? scopeLabel(settingsScope) : 'all files' });
     if (key === 'showMoves') renderBoard();
     if (key === 'sortTopics'){ renderTree(); renderFooter(); }
     if (key === 'helpMode') refreshHelpButtons();
@@ -2839,6 +2944,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     pinRow.appendChild(pinActs);
     par.appendChild(pinRow);
     modalEl.appendChild(par);
+    modalEl.appendChild(familySettingsSection());
 
     var lib = el('div', 'section');
     lib.appendChild(el('h3', 'kicker', 'Library'));
@@ -2902,7 +3008,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   }
   function loadCurrentItemIfPuzzle(){ refreshHelpButtons(); }
   var modalKind = 'stats';
-  function rerenderModal(){ if (modalKind === 'settings') renderSettingsModal(); else renderStatsModal(); }
+  function rerenderModal(){ if (modalKind === 'settings') renderSettingsModal(); else if (modalKind === 'play') return; else renderStatsModal(); }
   function openSettings(scopeKey){
     var k = (typeof scopeKey === 'string') ? scopeKey : (state.collectionKey || null);
     if (!hasPin()){
@@ -3365,6 +3471,1092 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     if (ed.phase === 'setup') renderSetupStatus(); else renderRecordPanel();
   }
 
+
+  // ============================================================
+  // Family link: the child's tab reports what he does, the parent's phone
+  // watches it (Monitor) and both can play each other live (Play).
+  // Data goes through the family's own Firebase Realtime Database.
+  // ============================================================
+  var FAMILY_KEY = 'vigaasan_family_v1', OUTBOX_KEY = 'vigaasan_outbox_v1', DAILY_KEY = 'vigaasan_daily_v1';
+  // Filled in once the family's Firebase project exists; until then the
+  // config can be pasted in Settings → Family link.
+  var BUILTIN_FIREBASE = null;
+  var MOCK_SYNC = /[?&]mocksync=1/.test(location.search);
+  var family = (function(){ try{ return JSON.parse(safeGet(FAMILY_KEY)) || {}; }catch(e){ return {}; } })();
+  function saveFamily(){ safeSet(FAMILY_KEY, JSON.stringify(family)); }
+  function famConfig(){ return family.config || BUILTIN_FIREBASE; }
+  function famRole(){ return family.role === 'parent' ? 'parent' : 'child'; }
+  function famLinked(){ return !!(family.fid && (famConfig() || MOCK_SYNC)); }
+  function otherRole(){ return famRole() === 'parent' ? 'child' : 'parent'; }
+  function famName(role){ return (family.names && family.names[role]) || (role === 'parent' ? 'Parent' : 'Vigaasan'); }
+
+  var CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function newFamilyCode(){
+    var out = '', a = new Uint32Array(20);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < 20; i++) out += CODE_ABC[a[i] % CODE_ABC.length];
+    return out;
+  }
+  function prettyCode(c){ return (c || '').replace(/(.{4})(?=.)/g, '$1-'); }
+  function cleanCode(c){ return (c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+  // ---------- database adapter ----------
+  var DB = null, famConnected = false, serverOffset = 0, famListeners = [];
+  function nowS(){ return Date.now() + serverOffset; }
+  function loadScript(src){
+    return new Promise(function(res, rej){
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = res; s.onerror = function(){ rej(new Error('Could not load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var FB_VER = '10.12.2';
+  function firebaseAdapter(cfg, fid){
+    return loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app-compat.js')
+      .then(function(){ return loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-database-compat.js'); })
+      .then(function(){
+        var fb = window.firebase;
+        var app = fb.apps.filter(function(a){ return a.name === 'vigaasan'; })[0] || fb.initializeApp(cfg, 'vigaasan');
+        var db = app.database();
+        var base = 'families/' + fid;
+        function R(p){ return db.ref(p ? base + '/' + p : base); }
+        db.ref('.info/serverTimeOffset').on('value', function(s){ serverOffset = s.val() || 0; });
+        return {
+          set: function(p, v){ return R(p).set(v); },
+          update: function(p, v){ return R(p).update(v); },
+          remove: function(p){ return R(p).remove(); },
+          get: function(p){ return R(p).once('value').then(function(s){ return s.val(); }); },
+          newKey: function(){ return db.ref().push().key; },
+          on: function(p, cb){ var r = R(p), f = function(s){ cb(s.val()); }; r.on('value', f); return function(){ r.off('value', f); }; },
+          onLast: function(p, n, cb){ var r = R(p).limitToLast(n), f = function(s){ cb(s.key, s.val()); }; r.on('child_added', f); return function(){ r.off('child_added', f); }; },
+          txn: function(p, fn){ return R(p).transaction(fn).then(function(r){ return { committed:r.committed, value:r.snapshot.val() }; }); },
+          onConnected: function(cb){ var r = db.ref('.info/connected'), f = function(s){ cb(!!s.val()); }; r.on('value', f); return function(){ r.off('value', f); }; },
+          presence: function(p){
+            var r = R(p);
+            return function(){ r.onDisconnect().set({ online:false, lastSeen: fb.database.ServerValue.TIMESTAMP }); r.set({ online:true, lastSeen: fb.database.ServerValue.TIMESTAMP }); };
+          },
+          stop: function(){ try{ db.goOffline(); }catch(e){} }
+        };
+      });
+  }
+  // Same API on top of localStorage + BroadcastChannel, so two tabs in one
+  // browser can stand in for two devices (?mocksync=1, used for testing).
+  function mockAdapter(fid){
+    var KEY = 'mocksync_db', bc = ('BroadcastChannel' in window) ? new BroadcastChannel('mocksync') : null, subs = [];
+    function tree(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+    function parts(p){ return ('families/' + fid + (p ? '/' + p : '')).split('/'); }
+    function getAt(t, p){ var ks = parts(p); for (var i = 0; i < ks.length; i++){ if (t == null) return null; t = t[ks[i]]; } return t === undefined ? null : t; }
+    function setAt(t, p, v){
+      var ks = parts(p), o = t;
+      for (var i = 0; i < ks.length - 1; i++){ if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
+      if (v === null || v === undefined) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
+    }
+    function write(fn){ var t = tree(); fn(t); localStorage.setItem(KEY, JSON.stringify(t)); notify(); if (bc) bc.postMessage('x'); return Promise.resolve(); }
+    function notify(){ var t = tree(); subs.slice().forEach(function(s){ s(t); }); }
+    if (bc) bc.onmessage = function(){ notify(); };
+    var counter = 0;
+    return {
+      set: function(p, v){ return write(function(t){ setAt(t, p, v); }); },
+      update: function(p, v){ return write(function(t){ Object.keys(v).forEach(function(k){ setAt(t, (p ? p + '/' : '') + k, v[k]); }); }); },
+      remove: function(p){ return write(function(t){ setAt(t, p, null); }); },
+      get: function(p){ return Promise.resolve(getAt(tree(), p)); },
+      newKey: function(){ return (Date.now().toString(36) + (counter++).toString(36).padStart(3, '0') + Math.random().toString(36).slice(2, 6)); },
+      on: function(p, cb){
+        var last;
+        var s = function(t){ var v = getAt(t, p), j = JSON.stringify(v); if (j !== last){ last = j; cb(v); } };
+        subs.push(s); setTimeout(function(){ s(tree()); }, 0);
+        return function(){ subs = subs.filter(function(x){ return x !== s; }); };
+      },
+      onLast: function(p, n, cb){
+        var seen = {}, first = true;
+        var s = function(t){
+          var v = getAt(t, p) || {}, ks = Object.keys(v).sort();
+          if (first){ ks = ks.slice(-n); first = false; }
+          ks.forEach(function(k){ if (!seen[k]){ seen[k] = true; cb(k, v[k]); } });
+        };
+        subs.push(s); setTimeout(function(){ s(tree()); }, 0);
+        return function(){ subs = subs.filter(function(x){ return x !== s; }); };
+      },
+      txn: function(p, fn){
+        var res = { committed:false, value:null };
+        return write(function(t){ var nv = fn(getAt(t, p)); if (nv !== undefined){ setAt(t, p, nv); res.committed = true; } res.value = getAt(t, p); }).then(function(){ return res; });
+      },
+      onConnected: function(cb){ setTimeout(function(){ cb(true); }, 0); return function(){}; },
+      presence: function(p){
+        var self = this;
+        window.addEventListener('pagehide', function(){ var t = tree(); setAt(t, p, { online:false, lastSeen:Date.now() }); localStorage.setItem(KEY, JSON.stringify(t)); if (bc) bc.postMessage('x'); });
+        return function(){ self.set(p, { online:true, lastSeen:Date.now() }); };
+      },
+      stop: function(){}
+    };
+  }
+
+  function famStop(){
+    famListeners.forEach(function(u){ try{ u(); }catch(e){} });
+    famListeners = [];
+    if (DB) DB.stop();
+    DB = null; famConnected = false;
+    updateFamilyUI();
+  }
+  var famStarting = null;
+  function famStart(){
+    if (!famLinked()) { famStop(); return Promise.resolve(); }
+    if (DB) return Promise.resolve();
+    if (famStarting) return famStarting;
+    famStarting = (MOCK_SYNC && !famConfig() ? Promise.resolve(mockAdapter(family.fid)) : firebaseAdapter(famConfig(), family.fid))
+      .then(function(db){
+        DB = db;
+        var goOnline = DB.presence(famRole() + '/presence');
+        famListeners.push(DB.onConnected(function(c){
+          famConnected = c;
+          if (c){ goOnline(); flushOutbox(); if (famRole() === 'child') famSyncSoon(200); }
+          updateFamilyUI();
+        }));
+        DB.set(famRole() + '/name', famName(famRole()));
+        famListeners.push(DB.on(otherRole() + '/name', function(n){ if (n && (!family.names || family.names[otherRole()] !== n)){ family.names = family.names || {}; family.names[otherRole()] = n; saveFamily(); updateFamilyUI(); } }));
+        famListeners.push(DB.on(otherRole() + '/presence', function(p){ famPeerPresence = p; updateFamilyUI(); if (currentMode() === 'monitor') renderMonitorHead(); }));
+        startGameSync();
+        if (famRole() === 'parent') startMonitor();
+        famStarting = null;
+        updateFamilyUI();
+      })
+      .catch(function(e){
+        famStarting = null;
+        showToast('Family link: ' + (e && e.message ? e.message : 'could not connect'));
+        updateFamilyUI();
+      });
+    return famStarting;
+  }
+  var famPeerPresence = null;
+
+  // ---------- child side: what he does, kept locally first ----------
+  function todayStr(t){ var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var daily = (function(){ try{ return JSON.parse(safeGet(DAILY_KEY)) || {}; }catch(e){ return {}; } })();
+  function saveDaily(){
+    var ks = Object.keys(daily).sort();
+    while (ks.length > 60) delete daily[ks.shift()];
+    safeSet(DAILY_KEY, JSON.stringify(daily));
+  }
+  function today(){
+    var k = todayStr();
+    return daily[k] = daily[k] || { ms:0, wrongMoves:0, hints:0, reveals:0, puzzles:{}, labels:{} };
+  }
+  var outbox = (function(){ try{ return JSON.parse(safeGet(OUTBOX_KEY)) || []; }catch(e){ return []; } })();
+  function saveOutbox(){ if (outbox.length > 400) outbox = outbox.slice(-400); safeSet(OUTBOX_KEY, JSON.stringify(outbox)); }
+  var flushing = false;
+  function flushOutbox(){
+    if (!DB || !famConnected || flushing || !outbox.length) return;
+    flushing = true;
+    var batch = outbox.slice(0, 50), upd = {};
+    batch.forEach(function(e){ upd[e.id] = e.ev; });
+    DB.update('events', upd).then(function(){
+      var ids = {}; batch.forEach(function(e){ ids[e.id] = 1; });
+      outbox = outbox.filter(function(e){ return !ids[e.id]; });
+      saveOutbox(); flushing = false;
+      if (outbox.length) flushOutbox();
+    }, function(){ flushing = false; });
+  }
+  function eventId(){
+    // sortable by time, unique per device
+    return Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 7);
+  }
+  function famPuzzleInfo(item){
+    var col = state.collection;
+    return { key: recordKey(item), file: col ? (col.kind === 'custom' ? col.shortLabel : col.label) : '', num: item.num, group: item.chapter || '' };
+  }
+  // Called from the puzzle code whenever something worth a parent's eye happens.
+  function famHook(type, data){
+    if (!family.fid || famRole() !== 'child') return;
+    data = data || {};
+    var d = today();
+    if (data.key){
+      data.key = data.key.replace(/[.#$\[\]\/]/g, '_');   // database keys can't hold these
+      var colKey = data.key.split('::')[0];
+      if (data.file) d.labels[colKey] = data.file;
+      var cur = d.puzzles[data.key];
+      if (type === 'solved') d.puzzles[data.key] = 's';
+      else if (type === 'wrong' || type === 'finishedWrong') d.puzzles[data.key] = 'w';
+      else if (type === 'reveal') d.puzzles[data.key] = cur === 'w' ? 'w' : 'r';
+      else if (!cur) d.puzzles[data.key] = 't';
+    }
+    if (type === 'wrong') d.wrongMoves++;
+    if (type === 'hint') d.hints++;
+    if (type === 'reveal') d.reveals++;
+    saveDaily();
+    if (type !== 'open'){
+      var ev = { t: Date.now(), type: type, rating: progress.rating };
+      Object.keys(data).forEach(function(k){ if (data[k] !== undefined && data[k] !== null && data[k] !== '') ev[k] = data[k]; });
+      outbox.push({ id: eventId(), ev: ev });
+      saveOutbox();
+      flushOutbox();
+    }
+    famSyncSoon(2500);
+  }
+  var syncTimer = null;
+  function famSyncSoon(ms){ clearTimeout(syncTimer); syncTimer = setTimeout(famSync, ms || 2500); }
+  function famSync(){
+    if (!DB || !famConnected || famRole() !== 'child') return;
+    var k = todayStr(), y = todayStr(Date.now() - 864e5), upd = {};
+    if (daily[k]) upd['days/' + k] = daily[k];
+    if (daily[y]) upd['days/' + y] = daily[y];
+    var files = allCollectionKeys().map(function(key){
+      var col = collectionFor(key); if (!col) return null;
+      var t = tally(key, col.items), w = 0;
+      col.items.forEach(function(it){ if (it.type === 'puzzle' && statusFor(key, it) === 'wrong') w++; });
+      return { key:key, label: col.kind === 'custom' ? col.shortLabel : col.label, total:t.total, solved:t.solved, wrong:w };
+    }).filter(Boolean);
+    upd.summary = { rating: progress.rating, updated: Date.now(), files: files,
+                    history: (progress.history || []).slice(-150).map(function(h){ return [h.t, h.rating]; }) };
+    DB.update('child', upd).catch(function(){});
+  }
+  // Time on task: counted while the app is in front and he touched it in
+  // the last two minutes.
+  var lastTouch = Date.now(), lastTick = Date.now();
+  ['pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ lastTouch = Date.now(); }, true); });
+  setInterval(function(){
+    var now = Date.now(), dt = now - lastTick;
+    lastTick = now;
+    if (!family.fid || famRole() !== 'child' || document.hidden) return;
+    if (now - lastTouch > 120000 || dt > 30000) return;
+    today().ms += dt;
+    saveDaily();
+  }, 10000);
+  setInterval(function(){ if (family.fid && famRole() === 'child') famSync(); }, 60000);
+  document.addEventListener('visibilitychange', function(){ lastTick = Date.now(); if (document.hidden && famRole() === 'child') famSync(); });
+
+  // ---------- Settings → Family link ----------
+  function parseFirebaseConfig(text){
+    var s = (text || '').trim();
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a === -1 || b === -1) throw new Error('Paste the whole firebaseConfig block, including { }.');
+    s = s.slice(a, b + 1)
+      .replace(/\/\/[^\n]*/g, '')
+      .replace(/([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:/g, '$1"$2":')
+      .replace(/'/g, '"')
+      .replace(/,\s*}/g, '}');
+    var c = JSON.parse(s);
+    if (!c.apiKey) throw new Error('apiKey is missing.');
+    if (!c.databaseURL) throw new Error('databaseURL is missing — create the Realtime Database first, then copy the config again (or add databaseURL: "https://…firebasedatabase.app").');
+    return c;
+  }
+  function familySettingsSection(){
+    var sec = el('div', 'section fam-sec');
+    sec.appendChild(el('h3', 'kicker', 'Family link — monitor & play'));
+    sec.appendChild(el('p', 'set-hint', 'Connects your son’s tab and your phone through your own free Firebase database: your phone shows what he has done (Monitor) and you can play each other live (Play).'));
+    var st = el('div', 'fam-status');
+    st.textContent = famLinked() ? (famConnected ? '● Connected' : '○ Linked — waiting for internet') : 'Not linked yet';
+    st.className = 'fam-status' + (famLinked() && famConnected ? ' on' : '');
+    sec.appendChild(st);
+
+    // 1. database
+    if (!BUILTIN_FIREBASE){
+      var r1 = el('div', 'set-row');
+      r1.appendChild(el('div', 'set-title', '1. Firebase database'));
+      r1.appendChild(el('div', 'set-hint', family.config ? 'Saved (' + (family.config.projectId || family.config.databaseURL) + ').' : 'Paste the firebaseConfig of your Firebase web app. Do this on both devices.'));
+      var ta = el('textarea', 'fam-input fam-cfg');
+      ta.setAttribute('placeholder', 'const firebaseConfig = {\n  apiKey: "…",\n  databaseURL: "https://…",\n  …\n};');
+      ta.rows = 4;
+      var b1 = el('button', 'seg-btn', family.config ? 'Replace config' : 'Save config');
+      b1.addEventListener('click', function(){
+        try{
+          var c = parseFirebaseConfig(ta.value);
+          famStop();
+          family.config = c; saveFamily();
+          showToast('Firebase config saved');
+          famStart();
+          renderSettingsModal();
+        }catch(e){ alert('That config didn’t work: ' + e.message); }
+      });
+      r1.appendChild(ta); r1.appendChild(b1);
+      sec.appendChild(r1);
+    }
+
+    // 2. which device
+    var r2 = el('div', 'set-row');
+    r2.appendChild(el('div', 'set-title', (BUILTIN_FIREBASE ? '1' : '2') + '. This device is'));
+    r2.appendChild(seg([['child', 'Son’s tab'], ['parent', 'Parent’s phone']], famRole(), function(v){
+      if (v === famRole()) return;
+      if (family.fid && !confirm('Switching unlinks this device. Continue?')) return;
+      famStop();
+      family.role = v; delete family.fid; saveFamily();
+      setupModeTabs(); renderSettingsModal();
+    }, 'This device is'));
+    var nameIn = el('input', 'fam-input'); nameIn.type = 'text'; nameIn.maxLength = 20;
+    nameIn.value = famName(famRole());
+    nameIn.setAttribute('aria-label', 'Name shown to the other device');
+    nameIn.addEventListener('change', function(){
+      family.names = family.names || {}; family.names[famRole()] = nameIn.value.trim() || (famRole() === 'parent' ? 'Parent' : 'Vigaasan'); saveFamily();
+      if (DB) DB.set(famRole() + '/name', family.names[famRole()]);
+      updateFamilyUI();
+    });
+    var nl = el('label', 'fam-name'); nl.appendChild(el('span', 'set-hint', 'Name shown on the other device')); nl.appendChild(nameIn);
+    r2.appendChild(nl);
+    sec.appendChild(r2);
+
+    // 3. family code
+    var r3 = el('div', 'set-row');
+    r3.appendChild(el('div', 'set-title', (BUILTIN_FIREBASE ? '2' : '3') + '. Family code'));
+    var ready = !!(famConfig() || MOCK_SYNC);
+    if (!ready){
+      r3.appendChild(el('div', 'set-hint', 'Save the Firebase config first.'));
+    } else if (famRole() === 'child'){
+      if (family.fid){
+        r3.appendChild(el('div', 'set-hint', 'Enter this code on your phone (Settings → Family link → Parent’s phone).'));
+        var code = el('div', 'fam-code', prettyCode(family.fid));
+        r3.appendChild(code);
+        var acts = el('div', 'seg');
+        var cp = el('button', 'seg-btn', navigator.share ? 'Share code' : 'Copy code');
+        cp.addEventListener('click', function(){
+          var txt = prettyCode(family.fid);
+          if (navigator.share) navigator.share({ title:'Vigaasan family code', text: txt }).catch(function(){});
+          else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ showToast('Code copied'); });
+        });
+        acts.appendChild(cp);
+        acts.appendChild(unlinkBtn());
+        r3.appendChild(acts);
+      } else {
+        r3.appendChild(el('div', 'set-hint', 'Creates a private code that links your phone to this tab.'));
+        var mk = el('button', 'seg-btn', 'Create family code');
+        mk.addEventListener('click', function(){
+          family.fid = newFamilyCode(); saveFamily();
+          famStart().then(function(){ if (DB) DB.update('', { meta: { created: Date.now(), v: 1 } }).then(function(){ famSync(); }); renderSettingsModal(); });
+          setupModeTabs(); renderSettingsModal();
+        });
+        r3.appendChild(mk);
+      }
+    } else {
+      if (family.fid){
+        r3.appendChild(el('div', 'set-hint', 'Linked to ' + famName('child') + '’s tab with code ' + prettyCode(family.fid) + '.'));
+        var a2 = el('div', 'seg'); a2.appendChild(unlinkBtn()); r3.appendChild(a2);
+      } else {
+        r3.appendChild(el('div', 'set-hint', 'On your son’s tab open Settings → Family link → Create family code, then type it here.'));
+        var ci = el('input', 'fam-input fam-code-in'); ci.type = 'text'; ci.placeholder = 'XXXX-XXXX-XXXX-XXXX-XXXX'; ci.autocapitalize = 'characters';
+        var go = el('button', 'seg-btn', 'Link');
+        go.addEventListener('click', function(){
+          var c = cleanCode(ci.value);
+          if (c.length !== 20) return alert('The code has 20 letters and digits.');
+          family.fid = c; saveFamily();
+          go.disabled = true; go.textContent = 'Checking…';
+          famStart().then(function(){
+            if (!DB){ delete family.fid; saveFamily(); go.disabled = false; go.textContent = 'Link'; return; }
+            return DB.get('meta').then(function(m){
+              if (!m){ alert('No tab uses that code yet. Check the code (and that the tab is online).'); famStop(); delete family.fid; saveFamily(); }
+              else showToast('Linked to ' + famName('child') + '’s tab');
+              setupModeTabs(); renderSettingsModal();
+            });
+          }).catch(function(e){ alert(String(e && e.message || e)); go.disabled = false; go.textContent = 'Link'; });
+        });
+        r3.appendChild(ci); r3.appendChild(go);
+      }
+    }
+    sec.appendChild(r3);
+    return sec;
+  }
+  function unlinkBtn(){
+    var b = el('button', 'seg-btn', 'Unlink');
+    b.addEventListener('click', function(){
+      if (!confirm('Unlink this device? Monitoring and live play stop until it is linked again.')) return;
+      famStop(); delete family.fid; saveFamily();
+      setupModeTabs(); renderSettingsModal();
+      if (currentMode() === 'play' || currentMode() === 'monitor') setMode('puzzles');
+    });
+    return b;
+  }
+
+  // ---------- tabs ----------
+  function currentMode(){ return progress.mode || 'puzzles'; }
+  function setupModeTabs(){
+    var pb = document.querySelector('.mode[data-mode="play"]'), mb = document.querySelector('.mode[data-mode="monitor"]');
+    if (pb) pb.hidden = !family.fid;
+    if (mb) mb.hidden = !(family.fid && famRole() === 'parent');
+    if ((currentMode() === 'monitor' && (mb && mb.hidden)) || (currentMode() === 'play' && pb && pb.hidden)) setMode('puzzles');
+  }
+  function updateFamilyUI(){
+    var fs = document.querySelector('.fam-status');
+    if (fs){ fs.textContent = famLinked() ? (famConnected ? '\u25cf Connected' : '\u25cb Linked \u2014 waiting for internet') : 'Not linked yet'; fs.className = 'fam-status' + (famLinked() && famConnected ? ' on' : ''); }
+    var pb = document.querySelector('.mode[data-mode="play"]');
+    if (pb) pb.classList.toggle('has-dot', !!playUnseen && currentMode() !== 'play');
+    if (currentMode() === 'play') renderPlayStatus();
+  }
+
+  // ============================================================
+  // Monitor (parent's phone)
+  // ============================================================
+  var mon = { days:{}, summary:null, events:[], filter:'all', open:null, range:7 };
+  function startMonitor(){
+    mon.events = [];
+    famListeners.push(DB.on('child/summary', function(v){ mon.summary = v; if (currentMode() === 'monitor') renderMonitor(); }));
+    famListeners.push(DB.on('child/days', function(v){ mon.days = v || {}; if (currentMode() === 'monitor') renderMonitor(); }));
+    famListeners.push(DB.onLast('events', 300, function(k, v){
+      if (!v) return;
+      v.id = k; mon.events.push(v);
+      mon.events.sort(function(a, b){ return a.t - b.t; });
+      if (mon.events.length > 300) mon.events.shift();
+      if (currentMode() === 'monitor') renderMonitorSoon();
+    }));
+  }
+  var monTimer = null;
+  function renderMonitorSoon(){ clearTimeout(monTimer); monTimer = setTimeout(renderMonitor, 150); }
+  function ago(t){
+    var s = Math.max(0, (Date.now() - t) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + ' min ago';
+    if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+    return Math.floor(s / 86400) + ' days ago';
+  }
+  function clock(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function dayLabel(k){
+    var d = new Date(k + 'T00:00:00');
+    if (k === todayStr()) return 'Today';
+    if (k === todayStr(Date.now() - 864e5)) return 'Yesterday';
+    return d.toLocaleDateString(undefined, { weekday:'short', day:'numeric', month:'short' });
+  }
+  function mins(ms){ var m = Math.round((ms || 0) / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+  function dayCounts(d){
+    var c = { tried:0, solved:0, wrong:0, revealed:0 };
+    if (!d || !d.puzzles) return c;
+    Object.keys(d.puzzles).forEach(function(k){
+      var v = d.puzzles[k]; c.tried++;
+      if (v === 's') c.solved++; else if (v === 'w') c.wrong++; else if (v === 'r') c.revealed++;
+    });
+    return c;
+  }
+  function renderMonitorHead(){
+    var h = document.getElementById('monHead');
+    if (!h) return;
+    h.innerHTML = '';
+    var p = famPeerPresence;
+    var on = p && p.online;
+    var dot = el('span', 'mon-dot' + (on ? ' on' : ''));
+    h.appendChild(dot);
+    var txt = el('div', 'mon-who');
+    txt.appendChild(el('b', null, famName('child')));
+    txt.appendChild(el('span', 'set-hint', on ? 'Using the app now' : (p && p.lastSeen ? 'Last seen ' + ago(p.lastSeen) : 'Not seen yet')));
+    h.appendChild(txt);
+    if (mon.summary){
+      var r = el('div', 'mon-rating');
+      r.appendChild(el('span', 'kicker', 'Rating'));
+      r.appendChild(el('b', null, String(mon.summary.rating)));
+      h.appendChild(r);
+    }
+  }
+  function statTile(label, value, cls){
+    var t = el('div', 'mon-tile' + (cls ? ' ' + cls : ''));
+    t.appendChild(el('b', null, String(value)));
+    t.appendChild(el('span', null, label));
+    return t;
+  }
+  var EV_ICON = { wrong:'✗', solved:'✓', finishedWrong:'✗', hint:'💡', reveal:'👁', setting:'⚙', reset:'↺', game:'⚔' };
+  var REVEAL_TXT = { revealed:'opened the answer', timeout:'ran out of time — answer shown', out:'used all attempts — answer shown' };
+  function evText(e){
+    var where = (e.file ? e.file : '') + (e.num != null ? ' No. ' + e.num : '');
+    switch (e.type){
+      case 'wrong': return 'Wrong move ' + (e.san || '') + ' in ' + where;
+      case 'solved': return 'Solved ' + where + (e.ms ? ' in ' + formatTime(e.ms) : '') + (e.delta ? ' (rating ' + (e.delta > 0 ? '+' : '') + e.delta + ')' : '');
+      case 'finishedWrong': return 'Finished ' + where + ' after a wrong move (counts as wrong)';
+      case 'hint': return 'Used a hint in ' + where;
+      case 'reveal': return (REVEAL_TXT[e.code] || 'opened the answer').replace(/^./, function(c){ return c.toUpperCase(); }) + ' — ' + where;
+      case 'setting': return 'Changed setting “' + (e.name || e.key) + '” to ' + e.value + (e.scope ? ' (' + e.scope + ')' : '');
+      case 'reset': return 'Reset answers: ' + (e.label || '');
+      case 'game': return 'Game vs ' + famName('parent') + ': ' + (e.text || '');
+      default: return e.type;
+    }
+  }
+  var MON_FILTERS = [['all', 'All'], ['wrong', 'Wrong moves'], ['help', 'Hint & Reveal'], ['solved', 'Solved'], ['setting', 'Settings']];
+  function evMatches(e){
+    var f = mon.filter;
+    if (f === 'all') return true;
+    if (f === 'wrong') return e.type === 'wrong' || e.type === 'finishedWrong';
+    if (f === 'help') return e.type === 'hint' || e.type === 'reveal';
+    if (f === 'solved') return e.type === 'solved';
+    if (f === 'setting') return e.type === 'setting' || e.type === 'reset';
+    return true;
+  }
+  function miniBoard(fen, marks){
+    var c = new Chess(); if (!c.load(fen)) return el('div', 'set-hint', 'Position unavailable');
+    var flip = c.turn() === 'b';
+    var wrap = el('div', 'diagram mini-diagram');
+    var frame = el('div', 'frame'), fin = el('div', 'frame-in'), board = el('div', 'board');
+    var ranks = flip ? [1,2,3,4,5,6,7,8] : [8,7,6,5,4,3,2,1], files = flip ? FILES.split('').reverse() : FILES.split('');
+    var rk = el('div', 'ranks'), fl = el('div', 'files');
+    ranks.forEach(function(r){ rk.appendChild(el('span', null, r)); });
+    files.forEach(function(f){ fl.appendChild(el('span', null, f)); });
+    ranks.forEach(function(r){ files.forEach(function(f){
+      var n = f + r, sq = el('div', 'sq ' + ((FILES.indexOf(f) + r) % 2 === 1 ? 'light' : 'dark'));
+      var p = c.get(n); if (p) sq.appendChild(glyphEl(p.color, p.type));
+      if (marks && marks.bad && marks.bad.indexOf(n) !== -1) sq.classList.add('mx-sq');
+      if (marks && marks.good && marks.good.indexOf(n) !== -1) sq.classList.add('ok-sq');
+      board.appendChild(sq);
+    }); });
+    fin.appendChild(board); frame.appendChild(fin);
+    wrap.appendChild(rk); wrap.appendChild(frame); wrap.appendChild(fl);
+    return wrap;
+  }
+  function barChart(keys){
+    var W = 320, H = 120, n = keys.length, bw = W / n;
+    var max = 1;
+    keys.forEach(function(k){ var c = dayCounts(mon.days[k]); max = Math.max(max, c.solved + c.wrong + c.revealed); });
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 18) + '" class="mon-chart" role="img" aria-label="Puzzles per day">';
+    keys.forEach(function(k, i){
+      var c = dayCounts(mon.days[k]), x = i * bw + bw * 0.18, w = bw * 0.64, y = H;
+      [['solved', 'var(--good)'], ['wrong', 'var(--bad)'], ['revealed', 'var(--ink-faint)']].forEach(function(p){
+        var h = c[p[0]] / max * (H - 12);
+        if (h > 0){ y -= h; svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + p[1] + '"><title>' + k + ': ' + c[p[0]] + ' ' + p[0] + '</title></rect>'; }
+      });
+      var tot = c.solved + c.wrong + c.revealed;
+      if (tot) svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" text-anchor="middle" class="mon-num">' + tot + '</text>';
+      var d = new Date(k + 'T00:00:00');
+      svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H + 13) + '" text-anchor="middle" class="mon-lbl">' + (n <= 7 ? d.toLocaleDateString(undefined, { weekday:'narrow' }) : d.getDate()) + '</text>';
+    });
+    return svg + '</svg>';
+  }
+  function ratingChart(hist){
+    if (!hist || hist.length < 2) return '<p class="set-hint">The rating chart appears after a few puzzles.</p>';
+    var W = 320, H = 110, ts = hist.map(function(h){ return h[0]; }), rs = hist.map(function(h){ return h[1]; });
+    var t0 = ts[0], t1 = ts[ts.length - 1] || t0 + 1, lo = Math.min.apply(null, rs) - 10, hi = Math.max.apply(null, rs) + 10;
+    function X(t){ return 4 + (t - t0) / Math.max(1, t1 - t0) * (W - 8); }
+    function Y(r){ return 6 + (hi - r) / Math.max(1, hi - lo) * (H - 12); }
+    var pts = hist.map(function(h){ return X(h[0]).toFixed(1) + ',' + Y(h[1]).toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 ' + W + ' ' + (H + 16) + '" class="mon-chart" role="img" aria-label="Rating over time">' +
+      '<text x="4" y="' + (Y(hi - 10) + 10).toFixed(1) + '" class="mon-lbl" text-anchor="start">' + Math.round(hi - 10) + '</text>' +
+      '<text x="4" y="' + (Y(lo + 10) - 3).toFixed(1) + '" class="mon-lbl" text-anchor="start">' + Math.round(lo + 10) + '</text>' +
+      '<polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>' +
+      '<circle cx="' + X(t1).toFixed(1) + '" cy="' + Y(rs[rs.length - 1]).toFixed(1) + '" r="3.5" fill="var(--accent)"/>' +
+      '<text x="' + (W - 4) + '" y="' + (H + 13) + '" class="mon-lbl" text-anchor="end">' + new Date(t1).toLocaleDateString(undefined, { day:'numeric', month:'short' }) + '</text>' +
+      '<text x="4" y="' + (H + 13) + '" class="mon-lbl" text-anchor="start">' + new Date(t0).toLocaleDateString(undefined, { day:'numeric', month:'short' }) + '</text>' +
+      '</svg>';
+  }
+  function renderMonitor(){
+    var v = document.getElementById('monitorBody');
+    if (!v) return;
+    var keepScroll = document.getElementById('monitorView').scrollTop;
+    v.innerHTML = '';
+    var head = el('div', 'ed-head');
+    head.appendChild(el('div', 'kicker', 'Monitor'));
+    head.appendChild(el('h2', null, famName('child') + '’s activity'));
+    v.appendChild(head);
+    if (!DB){ v.appendChild(el('p', 'set-hint', famLinked() ? 'Connecting…' : 'Link this phone first: ⚙ Settings → Family link.')); return; }
+    var mh = el('div', 'mon-head'); mh.id = 'monHead'; v.appendChild(mh); renderMonitorHead();
+
+    var tk = todayStr(), td = mon.days[tk], c = dayCounts(td);
+    var sec = el('div', 'mon-card');
+    sec.appendChild(el('h3', 'kicker', 'Today'));
+    var tiles = el('div', 'mon-tiles');
+    tiles.appendChild(statTile('time', mins(td && td.ms)));
+    tiles.appendChild(statTile('tried', c.tried));
+    tiles.appendChild(statTile('solved', c.solved, 'good'));
+    tiles.appendChild(statTile('wrong', c.wrong, 'bad'));
+    tiles.appendChild(statTile('revealed', c.revealed));
+    tiles.appendChild(statTile('wrong moves', td ? td.wrongMoves : 0));
+    tiles.appendChild(statTile('hints', td ? td.hints : 0));
+    sec.appendChild(tiles);
+    if (td && td.labels && Object.keys(td.puzzles || {}).length){
+      var per = {};
+      Object.keys(td.puzzles).forEach(function(k){
+        var ck = k.split('::')[0], r = td.puzzles[k];
+        var o = per[ck] = per[ck] || { s:0, w:0, r:0, t:0 }; o.t++; if (o[r] !== undefined) o[r]++;
+      });
+      var tb = el('div', 'mon-files');
+      Object.keys(per).forEach(function(ck){
+        var o = per[ck], row = el('div', 'mon-file');
+        row.appendChild(el('span', 'mon-file-name', td.labels[ck] || ck));
+        row.appendChild(el('span', 'mon-file-n', o.t + ' tried · ' + o.s + ' ✓ · ' + o.w + ' ✗' + (o.r ? ' · ' + o.r + ' shown' : '')));
+        tb.appendChild(row);
+      });
+      sec.appendChild(tb);
+    }
+    v.appendChild(sec);
+
+    var hs = el('div', 'mon-card');
+    var hh = el('div', 'mon-card-head');
+    hh.appendChild(el('h3', 'kicker', 'Puzzles per day'));
+    hh.appendChild(seg([[7, '7 days'], [14, '14'], [30, '30']], mon.range, function(x){ mon.range = x; renderMonitor(); }, 'Days shown'));
+    hs.appendChild(hh);
+    var keys = []; for (var i = mon.range - 1; i >= 0; i--) keys.push(todayStr(Date.now() - i * 864e5));
+    var ch = el('div'); ch.innerHTML = barChart(keys); hs.appendChild(ch);
+    var leg = el('div', 'mon-legend');
+    leg.innerHTML = '<span class="lg good">solved</span><span class="lg bad">wrong</span><span class="lg dim">answer shown</span>';
+    hs.appendChild(leg);
+    var tot = { ms:0, s:0, w:0 };
+    keys.forEach(function(k){ var d = mon.days[k], cc = dayCounts(d); tot.ms += d ? d.ms || 0 : 0; tot.s += cc.solved; tot.w += cc.wrong; });
+    hs.appendChild(el('p', 'set-hint', 'In these ' + mon.range + ' days: ' + mins(tot.ms) + ' of practice, ' + tot.s + ' solved, ' + tot.w + ' wrong.'));
+    var dl = el('div', 'mon-days');
+    keys.slice().reverse().forEach(function(k){
+      var d = mon.days[k]; if (!d || (!d.ms && !Object.keys(d.puzzles || {}).length)) return;
+      var cc = dayCounts(d), row = el('div', 'mon-file');
+      row.appendChild(el('span', 'mon-file-name', dayLabel(k)));
+      row.appendChild(el('span', 'mon-file-n', mins(d.ms) + ' · ' + cc.solved + ' ✓ · ' + cc.wrong + ' ✗ · ' + (d.hints || 0) + ' hints'));
+      dl.appendChild(row);
+    });
+    hs.appendChild(dl);
+    v.appendChild(hs);
+
+    var rs = el('div', 'mon-card');
+    rs.appendChild(el('h3', 'kicker', 'Rating trend'));
+    var rc = el('div'); rc.innerHTML = ratingChart(mon.summary && mon.summary.history); rs.appendChild(rc);
+    v.appendChild(rs);
+
+    if (mon.summary && mon.summary.files && mon.summary.files.length){
+      var fs = el('div', 'mon-card');
+      fs.appendChild(el('h3', 'kicker', 'Books & PGN files'));
+      mon.summary.files.forEach(function(f){
+        var row = el('div', 'mon-file');
+        row.appendChild(el('span', 'mon-file-name', f.label));
+        row.appendChild(el('span', 'mon-file-n', f.solved + ' ✓ · ' + (f.wrong || 0) + ' ✗ · of ' + f.total));
+        var bar = el('div', 'mon-bar'), g = el('i', 'good'), b = el('i', 'bad');
+        g.style.width = (f.total ? f.solved / f.total * 100 : 0) + '%';
+        b.style.width = (f.total ? (f.wrong || 0) / f.total * 100 : 0) + '%';
+        bar.appendChild(g); bar.appendChild(b); row.appendChild(bar);
+        fs.appendChild(row);
+      });
+      fs.appendChild(el('p', 'set-hint', 'Updated ' + ago(mon.summary.updated) + '.'));
+      v.appendChild(fs);
+    }
+
+    var es = el('div', 'mon-card');
+    es.appendChild(el('h3', 'kicker', 'Activity'));
+    var chips = el('div', 'mon-chips');
+    MON_FILTERS.forEach(function(f){
+      var b = el('button', 'seg-btn' + (mon.filter === f[0] ? ' on' : ''), f[1]);
+      b.addEventListener('click', function(){ mon.filter = f[0]; renderMonitor(); });
+      chips.appendChild(b);
+    });
+    es.appendChild(chips);
+    var list = mon.events.filter(evMatches).slice(-150).reverse();
+    if (!list.length) es.appendChild(el('p', 'set-hint', 'Nothing here yet.'));
+    var lastDay = null;
+    list.forEach(function(e){
+      var dk = todayStr(e.t);
+      if (dk !== lastDay){ es.appendChild(el('div', 'mon-daysep', dayLabel(dk))); lastDay = dk; }
+      var row = el('div', 'mon-ev ev-' + e.type + (mon.open === e.id ? ' open' : ''));
+      var top = el('button', 'mon-ev-top');
+      top.appendChild(el('span', 'mon-ev-ic', EV_ICON[e.type] || '•'));
+      top.appendChild(el('span', 'mon-ev-tx', evText(e)));
+      top.appendChild(el('span', 'mon-ev-t', clock(e.t)));
+      row.appendChild(top);
+      if (e.fen){
+        top.addEventListener('click', function(){ mon.open = mon.open === e.id ? null : e.id; renderMonitor(); });
+        if (mon.open === e.id){
+          var det = el('div', 'mon-ev-det');
+          det.appendChild(miniBoard(e.fen, { bad: e.from ? [e.from, e.to] : [], good: e.ef ? [e.ef, e.et] : [] }));
+          var info = el('div', 'mon-ev-info');
+          if (e.type === 'wrong'){
+            info.appendChild(el('p', null, 'He played ' + (e.san || '') + ' (red).'));
+            if (e.exp) info.appendChild(el('p', null, 'Correct move: ' + e.exp + ' (green).'));
+            if (e.why) info.appendChild(el('p', 'set-hint', e.why));
+          }
+          info.appendChild(el('p', 'set-hint', 'Rating then: ' + (e.rating || '—')));
+          det.appendChild(info);
+          row.appendChild(det);
+        }
+      }
+      es.appendChild(row);
+    });
+    v.appendChild(es);
+    document.getElementById('monitorView').scrollTop = keepScroll;
+    var dg = v.querySelectorAll('.mini-diagram');
+    Array.prototype.forEach.call(dg, function(d){ d.style.setProperty('--sq', Math.max(22, Math.min(34, Math.floor((v.clientWidth - 60) / 8 / 1.6))) + 'px'); });
+  }
+
+  // ============================================================
+  // Play (both devices): one live game at a time + chat
+  // ============================================================
+  var game = null, playChess = null, playSel = null, playUnseen = 0, chat = [], lastGameSig = '';
+  function myColor(){ return game && game.colors ? game.colors[famRole()] : 'w'; }
+  function startGameSync(){
+    chat = [];
+    famListeners.push(DB.on('game', function(g){
+      var prev = game;
+      game = g;
+      rebuildPlayChess();
+      if (g){
+        var sig = g.id + ':' + g.status + ':' + (g.moves ? g.moves.length : 0) + ':' + (g.drawOffer || '');
+        if (sig !== lastGameSig){
+          var fresh = lastGameSig !== '';
+          lastGameSig = sig;
+          if (fresh) gameNotice(prev, g);
+          else if (g.status === 'invite' && g.from !== famRole()){ playUnseen++; showToast(famName(otherRole()) + ' wants to play! Open \u2694 Play.'); }
+        }
+      }
+      if (currentMode() === 'play') renderPlay();
+      updateFamilyUI();
+    }));
+    famListeners.push(DB.onLast('chat', 40, function(k, m){
+      if (!m) return;
+      chat.push(m); if (chat.length > 40) chat.shift();
+      if (m.from !== famRole() && chatReady && m.t > chatReady - 2000){
+        showToast(famName(m.from) + ': ' + m.text);
+        playTone(880, 0.08);
+        if (currentMode() !== 'play'){ playUnseen++; updateFamilyUI(); }
+      }
+      if (currentMode() === 'play') renderChat();
+    }));
+    chatReady = Date.now();
+  }
+  var chatReady = 0;
+  function gameNotice(prev, g){
+    var mine = famRole(), other = famName(otherRole());
+    var alertMe = function(msg){ showToast(msg); playTone(700, 0.12); vibrate([60, 40, 60]); if (currentMode() !== 'play'){ playUnseen++; } };
+    if (g.status === 'invite' && g.from !== mine) alertMe(other + ' wants to play! Open ⚔ Play.');
+    else if (g.status === 'active' && prev && prev.status === 'invite' && g.from === mine) alertMe(other + ' accepted — game on!');
+    else if (g.status === 'active' && g.moves && prev && prev.moves && g.moves.length > prev.moves.length){
+      var c = new Chess(); try{ c.load(g.startFen); }catch(e){}
+      var turnNow = rebuildTurn();
+      if (turnNow === myColor()) alertMe(other + ' played ' + g.moves[g.moves.length - 1] + ' — your move');
+    }
+    else if (g.status === 'over' && (!prev || prev.status !== 'over')){
+      alertMe('Game over: ' + gameResultText(g));
+      if (mine === 'child' && g.reason !== 'abandoned') famHook('game', { text: (g.winner ? famName(g.winner) + ' won' : 'Draw') + ' \u2014 ' + (g.reason || '') + ', ' + ((g.moves || []).length) + ' moves', fen: playChess ? playChess.fen() : null });
+    }
+    else if (g.drawOffer && g.drawOffer !== mine) alertMe(other + ' offers a draw');
+  }
+  function rebuildTurn(){ return playChess ? playChess.turn() : 'w'; }
+  function rebuildPlayChess(){
+    if (!game){ playChess = null; return; }
+    var c = new Chess();
+    if (!c.load(game.startFen || START_FEN)) c = new Chess();
+    (game.moves || []).forEach(function(m){ c.move(m, { sloppy:true }); });
+    playChess = c;
+  }
+  function gameResultText(g){
+    if (!g || g.status !== 'over') return '';
+    var who = g.winner ? (g.winner === famRole() ? 'You won' : famName(g.winner) + ' won') : 'Draw';
+    var why = { checkmate:'by checkmate', resign:'by resignation', time:'on time', stalemate:'stalemate', draw:'by agreement', repetition:'threefold repetition', material:'insufficient material', fifty:'50-move rule', abandoned:'game cancelled' }[g.reason] || '';
+    return who + (why ? ' (' + why + ')' : '');
+  }
+  function remaining(g, color){
+    if (!g.clock) return null;
+    var t = g.times ? g.times[color] : g.clock * 1000;
+    if (g.status === 'active' && g.turnStart && playChess && playChess.turn() === color) t -= Math.max(0, nowS() - g.turnStart);
+    return t;
+  }
+  function fmtClock(ms){
+    if (ms == null) return '';
+    ms = Math.max(0, ms);
+    var s = Math.ceil(ms / 1000), m = Math.floor(s / 60);
+    return m + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  // Every change to the game goes through a transaction so the two devices
+  // can't overwrite each other.
+  function gameTxn(fn){
+    if (!DB) return Promise.resolve(null);
+    return DB.txn('game', function(g){ if (!g) return undefined; var r = fn(g); return r === undefined ? undefined : r; });
+  }
+  function finishIfOver(g, c){
+    if (!c.game_over()) return g;
+    g.status = 'over';
+    if (c.in_checkmate()){ var loser = c.turn(); g.reason = 'checkmate'; g.winner = roleOfColor(g, loser === 'w' ? 'b' : 'w'); }
+    else {
+      g.winner = null;
+      g.reason = c.in_stalemate() ? 'stalemate' : c.in_threefold_repetition() ? 'repetition' : c.insufficient_material() ? 'material' : 'fifty';
+    }
+    g.endedAt = nowS();
+    return g;
+  }
+  function roleOfColor(g, color){ return g.colors.parent === color ? 'parent' : 'child'; }
+  function sendMove(from, to, promo){
+    var id = game.id, ply = (game.moves || []).length;
+    var c0 = new Chess(); c0.load(game.startFen || START_FEN); (game.moves || []).forEach(function(m){ c0.move(m, { sloppy:true }); });
+    var mv = c0.move({ from:from, to:to, promotion: promo || 'q' });
+    if (!mv) return;
+    // show it straight away; the database confirms it a moment later
+    game.moves = (game.moves || []).concat([mv.san]); rebuildPlayChess(); playSel = null; renderPlayBoard();
+    playTone(520, 0.05);
+    gameTxn(function(g){
+      if (g.id !== id || g.status !== 'active') return undefined;
+      var moves = g.moves || [];
+      if (moves.length !== ply) return undefined;
+      var c = new Chess(); c.load(g.startFen || START_FEN); moves.forEach(function(m){ c.move(m, { sloppy:true }); });
+      if (c.turn() !== g.colors[famRole()]) return undefined;
+      var m2 = c.move(mv.san, { sloppy:true }); if (!m2) return undefined;
+      var now = nowS();
+      if (g.clock){
+        g.times = g.times || { w:g.clock * 1000, b:g.clock * 1000 };
+        g.times[m2.color] = Math.max(0, g.times[m2.color] - Math.max(0, now - (g.turnStart || now))) + (g.inc || 0) * 1000;
+      }
+      g.turnStart = now;
+      g.moves = moves.concat([m2.san]);
+      g.drawOffer = null;
+      return finishIfOver(g, c);
+    }).then(function(r){ if (r && !r.committed){ showToast('That move wasn’t accepted — board refreshed.'); } });
+  }
+  setInterval(function(){
+    if (!game || game.status !== 'active' || !game.clock) return;
+    if (currentMode() === 'play') renderClocks();
+    var turn = playChess ? playChess.turn() : 'w';
+    if (remaining(game, turn) <= 0){
+      var id = game.id;
+      gameTxn(function(g){
+        if (g.id !== id || g.status !== 'active') return undefined;
+        var c = new Chess(); c.load(g.startFen || START_FEN); (g.moves || []).forEach(function(m){ c.move(m, { sloppy:true }); });
+        var t = c.turn(), left = g.times[t] - (nowS() - g.turnStart);
+        if (left > 0) return undefined;
+        g.times[t] = 0; g.status = 'over'; g.reason = 'time'; g.winner = roleOfColor(g, t === 'w' ? 'b' : 'w'); g.endedAt = nowS();
+        return g;
+      });
+    }
+  }, 500);
+
+  function newGameDialog(){
+    var startOpts = [['std', 'Normal game'], ['puzzle', 'Current puzzle position'], ['fen', 'Paste a FEN']];
+    var pick = { color:'w', clock:600, start:'std' };
+    modalKind = 'play';
+    modalEl.innerHTML = '';
+    var head = el('div', 'modal-head'), ht = el('div');
+    ht.appendChild(el('div', 'kicker', 'Play ' + famName(otherRole())));
+    ht.appendChild(el('h2', null, 'New game'));
+    var close = el('button', 'modal-close', '✕'); close.setAttribute('aria-label', 'Close'); close.addEventListener('click', closeModal);
+    head.appendChild(ht); head.appendChild(close); modalEl.appendChild(head);
+    var sec = el('div', 'section');
+    var fenIn = el('textarea', 'fam-input'); fenIn.rows = 2; fenIn.placeholder = 'FEN, e.g. 8/8/8/4k3/8/8/4P3/4K3 w - - 0 1'; fenIn.style.display = 'none';
+    function draw(){
+      sec.innerHTML = '';
+      sec.appendChild(settingRow('You play', null, seg([['w', 'White'], ['b', 'Black'], ['r', 'Random']], pick.color, function(v){ pick.color = v; draw(); }, 'Your colour')));
+      sec.appendChild(settingRow('Clock (each side)', null, seg([[0, 'None'], [180, '3 min'], [300, '5 min'], [600, '10 min'], [900, '15 min'], [1800, '30 min']], pick.clock, function(v){ pick.clock = v; draw(); }, 'Clock')));
+      sec.appendChild(settingRow('Start from', pick.start === 'puzzle' ? currentPuzzleLabel() : null, seg(startOpts, pick.start, function(v){ pick.start = v; draw(); }, 'Start from')));
+      fenIn.style.display = pick.start === 'fen' ? '' : 'none';
+      sec.appendChild(fenIn);
+    }
+    draw();
+    modalEl.appendChild(sec);
+    var go = el('button', 'btn primary fam-go', 'Send invite to ' + famName(otherRole()));
+    go.addEventListener('click', function(){
+      var fen = START_FEN, label = 'Normal game';
+      if (pick.start === 'puzzle'){
+        var it = currentItem();
+        if (!it || it.type !== 'puzzle'){ alert('Open a puzzle in the Puzzles tab first.'); return; }
+        fen = it.fen; label = currentPuzzleLabel();
+      } else if (pick.start === 'fen'){
+        var t = new Chess(); fen = fenIn.value.trim();
+        if (!t.load(fen)){ alert('That FEN isn’t a valid position.'); return; }
+        label = 'Custom position';
+      }
+      var mine = pick.color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : pick.color;
+      var colors = {}; colors[famRole()] = mine; colors[otherRole()] = mine === 'w' ? 'b' : 'w';
+      var g = { id: DB.newKey(), status:'invite', from: famRole(), startFen: fen, label: label, colors: colors, clock: pick.clock,
+                times: pick.clock ? { w: pick.clock * 1000, b: pick.clock * 1000 } : null, moves: [], createdAt: nowS() };
+      DB.set('game', g).then(function(){ closeModal(); showToast('Invite sent'); });
+    });
+    modalEl.appendChild(go);
+    modalBackdrop.classList.add('open');
+  }
+  function currentPuzzleLabel(){
+    var it = currentItem(), col = state.collection;
+    if (!it || it.type !== 'puzzle' || !col) return 'No puzzle open';
+    return (col.kind === 'custom' ? col.shortLabel : col.label) + ' No. ' + it.num;
+  }
+  function acceptInvite(){
+    var id = game.id;
+    gameTxn(function(g){ if (g.id !== id || g.status !== 'invite') return undefined; g.status = 'active'; g.turnStart = nowS(); return g; });
+  }
+  function declineInvite(){
+    var id = game.id;
+    gameTxn(function(g){ if (g.id !== id || g.status !== 'invite') return undefined; g.status = 'over'; g.reason = 'abandoned'; g.winner = null; g.declined = famRole(); return g; });
+  }
+  function resign(){
+    if (!confirm(game.status === 'invite' ? 'Cancel this invite?' : 'Resign this game?')) return;
+    var id = game.id;
+    gameTxn(function(g){
+      if (g.id !== id || g.status === 'over') return undefined;
+      if (g.status === 'invite'){ g.status = 'over'; g.reason = 'abandoned'; g.winner = null; return g; }
+      g.status = 'over'; g.reason = 'resign'; g.winner = otherRole(); g.endedAt = nowS(); return g;
+    });
+  }
+  function offerDraw(){
+    var id = game.id;
+    gameTxn(function(g){ if (g.id !== id || g.status !== 'active') return undefined; g.drawOffer = famRole(); return g; }).then(function(){ showToast('Draw offered'); });
+  }
+  function answerDraw(yes){
+    var id = game.id;
+    gameTxn(function(g){
+      if (g.id !== id || g.status !== 'active' || !g.drawOffer) return undefined;
+      if (yes){ g.status = 'over'; g.reason = 'draw'; g.winner = null; g.endedAt = nowS(); }
+      g.drawOffer = null; return g;
+    });
+  }
+  function sendChat(text){
+    text = (text || '').trim().slice(0, 140);
+    if (!text || !DB) return;
+    DB.set('chat/' + DB.newKey(), { from: famRole(), text: text, t: nowS() });
+  }
+
+  function sizePlayBoard(){
+    var d = document.querySelector('#playBody .play-diagram'); if (!d) return;
+    var col = d.parentNode, w = col.clientWidth - 14 - 12 - 4;
+    var view = document.getElementById('playView');
+    if (isThreeCol()){
+      var top = col.getBoundingClientRect().top - view.getBoundingClientRect().top;
+      w = Math.min(w, view.clientHeight - top - 14 - 12 - 70);
+    } else w = Math.min(w, window.innerHeight * 0.62);
+    d.style.setProperty('--sq', Math.max(26, Math.floor(w / 8)) + 'px');
+  }
+  window.addEventListener('resize', function(){ if (currentMode() === 'play') sizePlayBoard(); });
+
+  function renderPlay(){
+    var v = document.getElementById('playBody');
+    if (!v) return;
+    playUnseen = 0; updateFamilyUI();
+    v.innerHTML = '';
+    var head = el('div', 'ed-head');
+    head.appendChild(el('div', 'kicker', 'Live game'));
+    head.appendChild(el('h2', null, 'Play ' + famName(otherRole())));
+    v.appendChild(head);
+    if (!family.fid){ v.appendChild(el('p', 'set-hint', 'Link the two devices first: ⚙ Settings → Family link.')); return; }
+    if (!DB){ v.appendChild(el('p', 'set-hint', 'Connecting…')); famStart(); return; }
+    var st = el('div', 'play-status'); st.id = 'playStatus'; v.appendChild(st);
+    var grid = el('div', 'play-grid');
+    var bc = el('div', 'play-board-col');
+    var top = el('div', 'play-clock'); top.id = 'clockTop'; bc.appendChild(top);
+    var diag = el('div', 'diagram play-diagram');
+    var frame = el('div', 'frame'), fin = el('div', 'frame-in'), board = el('div', 'board'); board.id = 'playBoard';
+    fin.appendChild(board); frame.appendChild(fin);
+    diag.appendChild(el('div', 'ranks play-ranks')); diag.appendChild(frame); diag.appendChild(el('div', 'files play-files'));
+    bc.appendChild(diag);
+    var bot = el('div', 'play-clock'); bot.id = 'clockBot'; bc.appendChild(bot);
+    grid.appendChild(bc);
+    var side = el('div', 'play-side');
+    var acts = el('div', 'play-acts'); acts.id = 'playActs'; side.appendChild(acts);
+    var ml = el('div', 'play-moves'); ml.id = 'playMoves'; side.appendChild(ml);
+    var cb = el('div', 'play-chat');
+    cb.appendChild(el('div', 'kicker', 'Chat'));
+    var log = el('div', 'chat-log'); log.id = 'chatLog'; cb.appendChild(log);
+    var quick = el('div', 'chat-quick');
+    ['👍', '🎉', '🤔', '😮', '😂', '❤️', '👏', 'Good move!', 'Your turn', 'Think again'].forEach(function(q){
+      var b = el('button', 'chat-q', q); b.addEventListener('click', function(){ sendChat(q); }); quick.appendChild(b);
+    });
+    cb.appendChild(quick);
+    var form = el('form', 'chat-form');
+    var inp = el('input', 'fam-input'); inp.type = 'text'; inp.maxLength = 140; inp.placeholder = 'Message ' + famName(otherRole());
+    var send = el('button', 'seg-btn', 'Send'); send.type = 'submit';
+    form.appendChild(inp); form.appendChild(send);
+    form.addEventListener('submit', function(e){ e.preventDefault(); sendChat(inp.value); inp.value = ''; });
+    cb.appendChild(form);
+    side.appendChild(cb);
+    grid.appendChild(side);
+    v.appendChild(grid);
+    renderPlayStatus(); renderPlayBoard(); renderChat();
+    sizePlayBoard(); renderPlayBoard();
+  }
+  function renderPlayStatus(){
+    var st = document.getElementById('playStatus'); if (!st) return;
+    var other = famName(otherRole()), p = famPeerPresence;
+    st.innerHTML = '';
+    var pres = el('span', 'mon-dot' + (p && p.online ? ' on' : '')); st.appendChild(pres);
+    var txt;
+    if (!game || (game.status === 'over' && !game.moves)) txt = 'No game yet. Start one with “New game”.';
+    else if (game.status === 'invite') txt = game.from === famRole() ? 'Waiting for ' + other + ' to accept… (' + inviteText(game) + ')' : other + ' invites you: ' + inviteText(game);
+    else if (game.status === 'active') txt = (playChess && playChess.turn() === myColor() ? 'Your move' : other + ' is thinking…') + (playChess && playChess.in_check() ? ' — check!' : '');
+    else txt = gameResultText(game);
+    st.appendChild(el('span', null, txt));
+    if (!(p && p.online)) st.appendChild(el('span', 'set-hint', ' · ' + other + ' is offline' + (p && p.lastSeen ? ' (seen ' + ago(p.lastSeen) + ')' : '')));
+    renderPlayActs();
+  }
+  function inviteText(g){
+    var mine = g.colors[famRole()] === 'w' ? 'White' : 'Black';
+    return 'you play ' + mine + (g.clock ? ', ' + (g.clock / 60) + ' min each' : ', no clock') + ' · ' + (g.label || 'Normal game');
+  }
+  function renderPlayActs(){
+    var a = document.getElementById('playActs'); if (!a) return;
+    a.innerHTML = '';
+    function btn(t, cls, fn){ var b = el('button', 'btn ' + cls, t); b.addEventListener('click', fn); a.appendChild(b); }
+    if (!game || game.status === 'over'){ btn('New game', 'primary', newGameDialog); return; }
+    if (game.status === 'invite'){
+      if (game.from === famRole()) btn('Cancel invite', 'quiet', resign);
+      else { btn('Accept', 'primary', acceptInvite); btn('Decline', 'quiet', declineInvite); }
+      return;
+    }
+    if (game.drawOffer && game.drawOffer !== famRole()){ btn('Accept draw', 'primary', function(){ answerDraw(true); }); btn('Decline draw', 'quiet', function(){ answerDraw(false); }); }
+    else if (game.drawOffer === famRole()) a.appendChild(el('span', 'set-hint', 'Draw offered…'));
+    else btn('Offer draw', 'quiet', offerDraw);
+    btn('Resign', 'quiet', resign);
+  }
+  function renderClocks(){
+    if (!game) return;
+    var flip = myColor() === 'b';
+    var topColor = flip ? 'w' : 'b', botColor = flip ? 'b' : 'w';
+    [['clockTop', topColor], ['clockBot', botColor]].forEach(function(p){
+      var e = document.getElementById(p[0]); if (!e) return;
+      var role = roleOfColor(game, p[1]);
+      var running = game.status === 'active' && playChess && playChess.turn() === p[1];
+      var ms = remaining(game, p[1]);
+      e.className = 'play-clock' + (running ? ' running' : '') + (ms != null && ms < 20000 && running ? ' low' : '');
+      e.innerHTML = '';
+      e.appendChild(el('span', 'pc-name', (p[1] === 'w' ? '○ ' : '● ') + (role === famRole() ? 'You' : famName(role))));
+      if (ms != null) e.appendChild(el('b', 'pc-time', fmtClock(ms)));
+    });
+  }
+  function renderPlayBoard(){
+    var board = document.getElementById('playBoard'); if (!board) return;
+    var c = playChess || new Chess();
+    var flip = (game ? myColor() : 'w') === 'b';
+    var ranks = flip ? [1,2,3,4,5,6,7,8] : [8,7,6,5,4,3,2,1], files = flip ? FILES.split('').reverse() : FILES.split('');
+    var rk = document.querySelector('#playBody .play-ranks'), fl = document.querySelector('#playBody .play-files');
+    rk.innerHTML = ''; ranks.forEach(function(r){ rk.appendChild(el('span', null, r)); });
+    fl.innerHTML = ''; files.forEach(function(f){ fl.appendChild(el('span', null, f)); });
+    board.innerHTML = '';
+    var hist = c.history({ verbose:true }), last = hist[hist.length - 1];
+    var chk = c.in_check() ? findKingSquare(c, c.turn()) : null;
+    var targets = {};
+    if (playSel) c.moves({ square: playSel, verbose:true }).forEach(function(m){ targets[m.to] = true; });
+    ranks.forEach(function(r){ files.forEach(function(f){
+      var n = f + r, sq = el('div', 'sq ' + ((FILES.indexOf(f) + r) % 2 === 1 ? 'light' : 'dark'));
+      sq.setAttribute('data-sq', n);
+      var p = c.get(n); if (p) sq.appendChild(glyphEl(p.color, p.type));
+      if (last && (last.from === n || last.to === n)) sq.classList.add(last.from === n ? 'from' : 'to');
+      if (chk === n) sq.classList.add('check');
+      if (playSel === n) sq.classList.add('sel');
+      if (targets[n]) sq.appendChild(el('span', p ? 'ring' : 'dot'));
+      sq.addEventListener('click', onPlayClick);
+      board.appendChild(sq);
+    }); });
+    renderClocks();
+    renderMoveList();
+    renderPlayStatus();
+  }
+  function onPlayClick(e){
+    var n = e.currentTarget.getAttribute('data-sq');
+    if (!game || game.status !== 'active' || !playChess) return;
+    if (playChess.turn() !== myColor()){ showToast('Wait for ' + famName(otherRole()) + '’s move'); return; }
+    var p = playChess.get(n);
+    if (playSel){
+      var legal = playChess.moves({ square: playSel, verbose:true }).filter(function(m){ return m.to === n; });
+      if (legal.length){
+        var promo = legal[0].flags.indexOf('p') !== -1 ? askPromotion() : null;
+        sendMove(playSel, n, promo); return;
+      }
+    }
+    playSel = p && p.color === myColor() ? (playSel === n ? null : n) : null;
+    renderPlayBoard();
+  }
+  function renderMoveList(){
+    var ml = document.getElementById('playMoves'); if (!ml || !playChess) { if (ml) ml.innerHTML = ''; return; }
+    ml.innerHTML = '';
+    var moves = game && game.moves ? game.moves : [];
+    var startBlack = game && / b /.test(game.startFen || '');
+    var startNo = game ? parseInt((game.startFen || START_FEN).split(' ')[5], 10) || 1 : 1;
+    if (!moves.length){ ml.appendChild(el('span', 'set-hint', game && game.label ? game.label : '')); return; }
+    var i = 0, no = startNo;
+    if (startBlack){ ml.appendChild(el('span', 'mv-no', no + '…')); ml.appendChild(el('span', 'mv', moves[0])); i = 1; no++; }
+    for (; i < moves.length; i += 2){
+      ml.appendChild(el('span', 'mv-no', no + '.'));
+      ml.appendChild(el('span', 'mv', moves[i]));
+      if (moves[i + 1]) ml.appendChild(el('span', 'mv', moves[i + 1]));
+      no++;
+    }
+    ml.scrollTop = ml.scrollHeight;
+  }
+  function renderChat(){
+    var log = document.getElementById('chatLog'); if (!log) return;
+    log.innerHTML = '';
+    chat.slice(-30).forEach(function(m){
+      var r = el('div', 'chat-msg' + (m.from === famRole() ? ' me' : ''));
+      r.appendChild(el('span', 'chat-who', m.from === famRole() ? 'You' : famName(m.from)));
+      r.appendChild(el('span', 'chat-tx', m.text));
+      log.appendChild(r);
+    });
+    log.scrollTop = log.scrollHeight;
+  }
+
   // ---------- tabs: Puzzles | Custom Positions ----------
   var modeBtns = document.querySelectorAll('.mode');
   var chessLabel = null;
@@ -3372,6 +4564,15 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     var editor = mode === 'editor';
     progress.mode = mode; saveProgress();
     document.body.classList.toggle('mode-editor', editor);
+    document.body.classList.toggle('mode-play', mode === 'play');
+    document.body.classList.toggle('mode-monitor', mode === 'monitor');
+    if (mode === 'play' || mode === 'monitor'){
+      Array.prototype.forEach.call(modeBtns, function(b){ var on = b.getAttribute('data-mode') === mode; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      closeDrawer();
+      if (mode === 'play') renderPlay(); else renderMonitor();
+      window.scrollTo(0, 0);
+      return;
+    }
     Array.prototype.forEach.call(modeBtns, function(b){
       var on = b.getAttribute('data-mode') === mode;
       b.classList.toggle('active', on);
@@ -3410,6 +4611,11 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     var lastKey = progress.lastCollection && keys.indexOf(progress.lastCollection) !== -1 && collectionFor(progress.lastCollection) ? progress.lastCollection : keys[0];
     if (lastKey) switchCollection(lastKey); else showEmptyLibrary();
     if (progress.mode === 'editor') setMode('editor');
+    setupModeTabs();
+    if (family.fid){
+      famStart();
+      if (progress.mode === 'play' || progress.mode === 'monitor') setMode(progress.mode);
+    } else if (progress.mode === 'play' || progress.mode === 'monitor') progress.mode = 'puzzles';
   }
   boot();
 
