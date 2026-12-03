@@ -393,9 +393,6 @@
 
   /* ---------- library tree extras ---------- */
   .tree-tools{ flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:6px 0 8px; border-bottom:1px solid var(--rule-soft); }
-  .tree-limits{ flex-wrap:wrap; gap:6px 10px; }
-  .tree-kids > .tree-limits{ position:static; }
-  .limit-pick{ flex:1 1 120px; min-width:0; display:flex; align-items:center; gap:6px; }
   .tree-sort{ flex:1; min-width:0; height:30px; border:1px solid var(--rule); background:var(--panel); color:var(--ink); font-family:var(--mono); font-size:11px; padding:0 6px; }
   .row-acts{ display:inline-flex; align-items:center; gap:2px; flex:0 0 auto; }
   .trash.clear:hover, .trash.clear:focus-visible{ color:var(--accent); border-color:var(--accent); }
@@ -1190,38 +1187,6 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   var ATT_CHOICES = [[0,'Unlimited'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[10,'10']];
   var TIME_CHOICES = [[0,'Off'],[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1\u00bd min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min'],[900,'15 min']];
   function choiceLabel(list, v){ for (var i = 0; i < list.length; i++) if (list[i][0] === v) return list[i][1]; return String(v); }
-  function limitTools(key, col){
-    var box = el('div', 'tree-tools tree-limits');
-    var ov = progress.colSettings[key] || {}, g = G();
-    function pick(title, settingKey, list, unitHint){
-      var lab = el('label', 'limit-pick');
-      lab.appendChild(el('span', 'kicker', title));
-      var sel = el('select', 'tree-sort');
-      sel.setAttribute('aria-label', title + ' for ' + col.label);
-      var d = el('option', null, 'Default (' + choiceLabel(list, g[settingKey]) + ')'); d.value = ''; sel.appendChild(d);
-      list.forEach(function(o){ var op = el('option', null, o[1]); op.value = String(o[0]); sel.appendChild(op); });
-      sel.value = ov[settingKey] === undefined ? '' : String(ov[settingKey]);
-      sel.addEventListener('change', function(){
-        var v = sel.value;
-        requireParent('A parent PIN is needed to change settings.', function(){
-          var o = progress.colSettings[key] = progress.colSettings[key] || {};
-          if (v === '') delete o[settingKey]; else o[settingKey] = Number(v);
-          if (!Object.keys(o).length) delete progress.colSettings[key];
-          saveProgress();
-          if (key === state.collectionKey){ updateTimerDisplay(); }
-          showToast(title + ' for ' + (col.kind === 'custom' ? col.shortLabel : col.label) + ': ' + (v === '' ? 'default' : choiceLabel(list, Number(v))));
-          renderTree();
-        });
-        // without the PIN the select would show the unsaved choice
-        setTimeout(function(){ var cur = (progress.colSettings[key] || {})[settingKey]; sel.value = cur === undefined ? '' : String(cur); }, 0);
-      });
-      lab.appendChild(sel);
-      return lab;
-    }
-    box.appendChild(pick('Attempts', 'maxAttempts', ATT_CHOICES));
-    box.appendChild(pick('Time', 'timeLimit', TIME_CHOICES));
-    return box;
-  }
 
   function renderTree(){
     var oldKids = navTree.querySelector('.tree-node.col.open > .tree-kids');
@@ -1243,7 +1208,6 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       if (cOpen){
         var kids = el('div', 'tree-kids');
         kids.setAttribute('data-col', key);
-        kids.appendChild(limitTools(key, col));
         if (col.chapters){
           var tools = el('div', 'tree-tools');
           tools.appendChild(el('span', 'kicker', 'Sort topics'));
@@ -2864,7 +2828,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     var pinRow = el('div', 'set-row');
     pinRow.appendChild(el('div', 'set-title', 'Parent PIN'));
     pinRow.appendChild(el('div', 'set-hint', hasPin()
-      ? 'A PIN is set. It\u2019s needed to open Settings, clear answers, remove books or files, reset progress and restore backups' + (s.helpMode === 'pin' ? ', and for Hint and Reveal.' : '.')
+      ? 'A PIN is set (it can be changed but not removed). It\u2019s needed to open Settings, clear answers, remove books or files, reset progress and restore backups' + (s.helpMode === 'pin' ? ', and for Hint and Reveal.' : '.')
       : 'No PIN set. With a PIN, a child can\u2019t change these settings or clear answers.'));
     var pinActs = el('div', 'seg');
     var setBtn = el('button', 'seg-btn', hasPin() ? 'Change PIN' : 'Set PIN');
@@ -2872,16 +2836,6 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
       pinDialog('set', 'Choose a 4\u20138 digit PIN that the child doesn\u2019t know.', function(hash){ G().pinHash = hash; saveProgress(); renderSettingsModal(); loadCurrentItemIfPuzzle(); showToast('Parent PIN saved'); });
     });
     pinActs.appendChild(setBtn);
-    if (hasPin()){
-      var rm = el('button', 'seg-btn', 'Remove PIN');
-      rm.addEventListener('click', function(){
-        if (!confirm('Remove the parent PIN?')) return;
-        G().pinHash = null; if (G().helpMode === 'pin') G().helpMode = 'allow';
-        Object.keys(progress.colSettings).forEach(function(k){ if (progress.colSettings[k].helpMode === 'pin') progress.colSettings[k].helpMode = 'allow'; });
-        saveProgress(); renderSettingsModal(); loadCurrentItemIfPuzzle(); showToast('Parent PIN removed');
-      });
-      pinActs.appendChild(rm);
-    }
     pinRow.appendChild(pinActs);
     par.appendChild(pinRow);
     modalEl.appendChild(par);
@@ -2951,7 +2905,15 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   function rerenderModal(){ if (modalKind === 'settings') renderSettingsModal(); else renderStatsModal(); }
   function openSettings(scopeKey){
     var k = (typeof scopeKey === 'string') ? scopeKey : (state.collectionKey || null);
-    requireParent('Settings are locked with the parent PIN.', function(){ settingsScope = k; openSettingsNow(); });
+    if (!hasPin()){
+      // Settings are always password protected: create the parent PIN first.
+      pinDialog('set', 'Settings are protected by a parent PIN. Choose a 4\u20138 digit PIN that the child doesn\u2019t know \u2014 it will be asked every time Settings is opened.', function(hash){
+        G().pinHash = hash; saveProgress(); loadCurrentItemIfPuzzle(); showToast('Parent PIN saved');
+        settingsScope = k; setTimeout(openSettingsNow, 60);
+      });
+      return;
+    }
+    requireParent('Settings are locked with the parent PIN.', function(){ settingsScope = k; setTimeout(openSettingsNow, 60); });
   }
   function openSettingsNow(){ modalKind = 'settings'; renderSettingsModal(); modalBackdrop.classList.add('open'); var c = modalEl.querySelector('.modal-close'); if (c) c.focus(); }
   $('settingsBtn').addEventListener('click', function(){ openSettings(); });
