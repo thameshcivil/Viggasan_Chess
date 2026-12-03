@@ -313,8 +313,7 @@ back online.
    ```
 3. **Project settings (⚙) → Your apps → Web (</>)**, register an app, and copy
    the `firebaseConfig` block (it must include `databaseURL`).
-4. On **both** devices: ⚙ Settings → **Family link** → paste the config →
-   **Save config**.
+4. The family's config is built into the app, so there is nothing to paste.
 5. On the **son's tab**: *This device is* → **Son's tab** → **Create family
    code**.
 6. On **your phone**: *This device is* → **Parent's phone** → type the code →

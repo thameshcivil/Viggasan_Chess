@@ -3480,7 +3480,15 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
   var FAMILY_KEY = 'vigaasan_family_v1', OUTBOX_KEY = 'vigaasan_outbox_v1', DAILY_KEY = 'vigaasan_daily_v1';
   // Filled in once the family's Firebase project exists; until then the
   // config can be pasted in Settings → Family link.
-  var BUILTIN_FIREBASE = null;
+  var BUILTIN_FIREBASE = {
+    apiKey: "AIzaSyAY4ZSV_UAi1zhPBAsGNrspcDd3c5xpApA",
+    authDomain: "vigaasan-s-chess-app-2e179.firebaseapp.com",
+    databaseURL: "https://vigaasan-s-chess-app-2e179-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "vigaasan-s-chess-app-2e179",
+    storageBucket: "vigaasan-s-chess-app-2e179.firebasestorage.app",
+    messagingSenderId: "909936597241",
+    appId: "1:909936597241:web:64098652960a15d5ffea28"
+  };
   var MOCK_SYNC = /[?&]mocksync=1/.test(location.search);
   var family = (function(){ try{ return JSON.parse(safeGet(FAMILY_KEY)) || {}; }catch(e){ return {}; } })();
   function saveFamily(){ safeSet(FAMILY_KEY, JSON.stringify(family)); }
@@ -3603,7 +3611,7 @@ window.__PUZZLE_DATA__ = {"endings": [{"type": "puzzle", "source": "endings", "n
     if (!famLinked()) { famStop(); return Promise.resolve(); }
     if (DB) return Promise.resolve();
     if (famStarting) return famStarting;
-    famStarting = (MOCK_SYNC && !famConfig() ? Promise.resolve(mockAdapter(family.fid)) : firebaseAdapter(famConfig(), family.fid))
+    famStarting = (MOCK_SYNC ? Promise.resolve(mockAdapter(family.fid)) : firebaseAdapter(famConfig(), family.fid))
       .then(function(db){
         DB = db;
         var goOnline = DB.presence(famRole() + '/presence');
